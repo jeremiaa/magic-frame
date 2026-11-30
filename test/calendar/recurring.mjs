@@ -1,5 +1,6 @@
-// Recurring iCal series through the running app: old series show (#146), and
-// a series that repeats every minute or second cannot stall the server.
+// Recurring iCal series through the running app: old series show (#146), an
+// occurrence still running today shows, and a series that repeats every
+// minute or second cannot stall the server.
 // Runs inside the app container of a THROWAWAY instance; it only reads:
 //
 //   MF_TEST_EMAIL=… MF_TEST_PASSWORD=… node /opt/mf-test/calendar/recurring.mjs
@@ -39,11 +40,14 @@ const oneoff = ev('oneoff@test', `DTSTART;TZID=Europe/Berlin:${day(3)}T100000`, 
 const moved = [
   ev('standup@test', `DTSTART;TZID=Europe/Berlin:${monday}T080000`, `DTEND;TZID=Europe/Berlin:${monday}T083000`, 'RRULE:FREQ=WEEKLY;BYDAY=MO', 'SUMMARY:Standup'),
 ];
+// Three days every week, the current one from yesterday to the day after tomorrow.
+const away = ev('away@test', `DTSTART;VALUE=DATE:${day(-15)}`, `DTEND;VALUE=DATE:${day(-12)}`, 'RRULE:FREQ=WEEKLY', 'SUMMARY:Weekend away');
 const minutely = ev('minutely@test', 'DTSTART:20200101T000000Z', 'DTEND:20200101T000100Z', 'RRULE:FREQ=MINUTELY', 'SUMMARY:Every minute');
 const secondly = ev('secondly@test', 'DTSTART:19700101T000000Z', 'DTEND:19700101T000001Z', 'RRULE:FREQ=SECONDLY', 'SUMMARY:Every second');
 const FEEDS = {
   '/old-series.ics': cal(weekly, daily, oneoff, ...moved),
   '/runaway.ics': cal(secondly, minutely, weekly, oneoff),
+  '/ongoing.ics': cal(away),
 };
 const server = await new Promise((resolve) => {
   const s = http.createServer((req, res) => {
@@ -80,6 +84,10 @@ try {
   eq(a.by.Dentist, 1, 'the one-off stays once');
   a = await ask('/old-series.ics', 500);
   ok((a.by['Football practice'] || 0) >= 4 && (a.by['Daily reminder'] || 0) >= 29, 'the agenda and month size (500) see the same');
+
+  step('an occurrence that started yesterday and is still running');
+  a = await ask('/ongoing.ics', 60);
+  eq(a.by['Weekend away'], 5, 'the current one and the four that start in the next 30 days');
 
   step('a series that repeats every second since 1970');
   a = await ask('/runaway.ics', 10);
