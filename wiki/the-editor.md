@@ -226,6 +226,7 @@ settings that belong to the whole view rather than to one widget:
 | **Auto-Aktualisierung** (Auto refresh) | Reload this view every 1, 2, 3, 4, 6, 8, 12 or 24 hours. `Aus` (Off) is the default. See [Views and displays](views-and-displays.md). |
 | **Hell / Dunkel** (Light / Dark) | Light or dark for the whole view, optionally following the sun, the clock or a Home Assistant entity. See [Themes and styling](themes-and-styling.md). |
 | **Randlos** (Edge-to-edge) | Widgets run to the screen edge with no outer margin, and a slider sets the gap between tiles. |
+| **Weihnachten und Silvester** (Christmas and New Year) | Snow, a festive border and New Year's Eve fireworks with a countdown, with a live preview. All off by default. See [Views and displays](views-and-displays.md#christmas-and-new-year). |
 
 ## Sending commands to the screens
 

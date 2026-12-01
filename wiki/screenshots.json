@@ -26,7 +26,7 @@
         }
       ],
       "takenAt": {
-        "src/app/view/[id]/page.tsx": "e8fa619b8204",
+        "src/app/view/[id]/page.tsx": "4f7940e2ee99",
         "src/components/WallpaperEngine.tsx": "93291abbaf50"
       }
     },
@@ -532,7 +532,7 @@
         }
       ],
       "takenAt": {
-        "src/app/view/[id]/page.tsx": "e8fa619b8204",
+        "src/app/view/[id]/page.tsx": "4f7940e2ee99",
         "src/components/WallpaperEngine.tsx": "93291abbaf50"
       }
     },
@@ -556,7 +556,59 @@
         }
       ],
       "takenAt": {
-        "src/app/view/[id]/page.tsx": "e8fa619b8204"
+        "src/app/view/[id]/page.tsx": "4f7940e2ee99"
+      }
+    },
+    {
+      "id": "views-and-displays-festive",
+      "page": "views-and-displays.md",
+      "caption": "The Christmas and New Year section of the view settings: snow, fir garland and fireworks chosen, with the preview showing the garland across the top of a snowy forest and three sample tiles.",
+      "shows": [
+        "src/app/editor/_components/FestiveSettings.tsx",
+        "src/components/festive/FirGarland.tsx"
+      ],
+      "element": "[data-festive-settings]",
+      "steps": [
+        {
+          "goto": "/editor/views/home"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "click": "button[title=\"View settings\"]"
+        },
+        {
+          "waitFor": "[data-festive-settings]"
+        },
+        {
+          "select": {
+            "selector": "[data-festive-settings] select >> nth=0",
+            "value": "crystals"
+          }
+        },
+        {
+          "waitFor": "[data-festive-preview]"
+        },
+        {
+          "select": {
+            "selector": "[data-festive-settings] select >> nth=2",
+            "value": "garland"
+          }
+        },
+        {
+          "select": {
+            "selector": "[data-festive-settings] select >> nth=3",
+            "value": "gold"
+          }
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "takenAt": {
+        "src/app/editor/_components/FestiveSettings.tsx": "b5d0c14621a0",
+        "src/components/festive/FirGarland.tsx": "617efe1818b4"
       }
     },
     {
@@ -622,7 +674,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/views/[id]/page.tsx": "27ccecac0139"
+        "src/app/editor/(app)/views/[id]/page.tsx": "0704179ac4ec"
       }
     },
     {
@@ -646,7 +698,7 @@
       ],
       "takenAt": {
         "src/app/editor/_components/AddWidgetModal.tsx": "a33438054a4a",
-        "src/app/editor/(app)/views/[id]/page.tsx": "27ccecac0139"
+        "src/app/editor/(app)/views/[id]/page.tsx": "0704179ac4ec"
       }
     },
     {
@@ -1189,7 +1241,7 @@
       ],
       "takenAt": {
         "src/components/WallpaperEngine.tsx": "93291abbaf50",
-        "src/app/view/[id]/page.tsx": "e8fa619b8204"
+        "src/app/view/[id]/page.tsx": "4f7940e2ee99"
       }
     },
     {
@@ -1214,7 +1266,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/views/[id]/page.tsx": "27ccecac0139"
+        "src/app/editor/(app)/views/[id]/page.tsx": "0704179ac4ec"
       }
     },
     {
@@ -1239,7 +1291,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/views/[id]/page.tsx": "27ccecac0139"
+        "src/app/editor/(app)/views/[id]/page.tsx": "0704179ac4ec"
       }
     },
     {

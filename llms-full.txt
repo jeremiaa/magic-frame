@@ -1476,6 +1476,7 @@ settings that belong to the whole view rather than to one widget:
 | **Auto-Aktualisierung** (Auto refresh) | Reload this view every 1, 2, 3, 4, 6, 8, 12 or 24 hours. `Aus` (Off) is the default. See [Views and displays](views-and-displays.md). |
 | **Hell / Dunkel** (Light / Dark) | Light or dark for the whole view, optionally following the sun, the clock or a Home Assistant entity. See [Themes and styling](themes-and-styling.md). |
 | **Randlos** (Edge-to-edge) | Widgets run to the screen edge with no outer margin, and a slider sets the gap between tiles. |
+| **Weihnachten und Silvester** (Christmas and New Year) | Snow, a festive border and New Year's Eve fireworks with a countdown, with a live preview. All off by default. See [Views and displays](views-and-displays.md#christmas-and-new-year). |
 
 ## Sending commands to the screens
 
@@ -1641,6 +1642,64 @@ while a rarely used view never does.
 rebuilds. Everything is re-fetched — including the photos. If the photo source
 happens to be unreachable at that exact moment, the screen goes black rather
 than keeping the pictures it had; see [Wallpapers](wallpapers.md).
+
+## Christmas and New Year
+
+A view can wear a little festive decoration: falling snow, a border around the
+screen, and fireworks on New Year's Eve. Everything is off until you switch it
+on, and it is per view — the kitchen monitor can glitter while the hallway
+panel stays plain.
+
+1. In the editor, open the view.
+2. Click the gear icon to open **View-Einstellungen** (View settings).
+3. Under **Weihnachten und Silvester** (Christmas and New Year), pick what you
+   like. As soon as something is on, a preview above the choices shows it — on a
+   snowy forest with three sample tiles, so you can see what lands behind the
+   tiles and what in front.
+4. Press **Speichern** (Save). The displays pick it up within a few seconds.
+
+![The Christmas and New Year section of the view settings: snow, fir garland and fireworks chosen, with the preview showing the garland across the top of a snowy forest and three sample tiles.](img/views-and-displays-festive.png)
+
+| Choice | What it does |
+|---|---|
+| **Schnee** (Snow) | **Sanft** (Gentle): soft round flakes, falling at three depths. **Kristalle** (Crystals): the same, with six-armed snow crystals turning slowly. **Menge** (Amount) sets light, moderate or heavy. |
+| **Rahmen** (Border) | **Lichterkette warmweiß** / **Lichterkette bunt** (String lights, warm white / coloured): small bulbs on a wire, hanging in swags along the top edge and gently twinkling. **Tannengrün** (Fir garland): a fir garland along the top with warm lights and a few red and gold baubles. **Eisblumen** (Frost flowers): frost creeping in from the corners, like a cold window. **Goldrand** (Gold frame): two fine gold lines around the screen, with a light travelling round. |
+| **Feuerwerk** (Fireworks) | **Gold** or **Bunt** (Colourful). With **Countdown um Mitternacht** (Countdown at midnight), the last ten seconds of the year count down in the middle of the screen, then the new year's number and "Happy New Year" stand there for twelve seconds. |
+
+**Wann** (When) decides when it all runs:
+
+- **Nur in der Festzeit** (Only during the holidays), the default: snow and
+  border from the first Sunday of Advent to 6 January. Afterwards they switch
+  themselves off and come back next Advent — switch it on once and forget about
+  it. Fireworks only on New Year's Eve: a rocket now and then from 6 pm, more in
+  the last ten minutes, a three-minute finale from midnight, and quieter again
+  until 1 am.
+- **Immer** (Always): snow and border all year, a rocket now and then, and the
+  New Year's Eve programme on top.
+
+The display's own clock decides — the same one its clock tile shows. If the
+countdown arrives at the wrong hour, the device's time zone is wrong, not
+Magic Frame.
+
+**Your tiles stay readable.** Snow and fireworks fall *behind* the tiles: over
+the photo, and softly blurred through glass tiles, but never across text.
+**Auch vor den Kacheln** (Also in front of the tiles) lets the nearest flakes
+and the rockets cross the tiles as well. Borders stay in the margin around the
+tiles. Only the countdown and the first three minutes of the new year go over
+everything. Taps always reach the tile underneath — no decoration can block a
+button.
+
+**Mitternacht ausprobieren** (Try midnight), next to the preview, plays the last
+five seconds of the year, the greeting and the start of the finale in the
+preview, so you can see what the screen will do at midnight without waiting
+until then.
+
+**Slow and old displays** were the yardstick. Snow, lights and the gold frame
+are moved by the graphics chip and cost almost nothing; the fir garland and the
+frost flowers are drawn once and then stand still. Fireworks only calculate
+while something is in the sky, and a device that cannot keep up gets fewer
+sparks. A device set to **Reduce motion** in its accessibility settings keeps
+the border and leaves out everything that moves.
 
 ## Driving a display from the editor
 
