@@ -52,6 +52,7 @@ import {
   WIDGET_DEFAULT_SIZE,
 } from "@/app/editor/_types";
 import InspectorPanel from "@/app/editor/_components/InspectorPanel";
+import FestiveSettings from "@/app/editor/_components/FestiveSettings";
 import WidgetPreview from "@/app/editor/_components/WidgetPreview";
 import { WIDGET_ACCENT, DEFAULT_ACCENT, widgetIconFor } from "@/app/editor/_components/widget-visuals";
 import { ViewThemeScope, type ViewThemeMode } from "@/lib/ui/view-theme";
@@ -1462,7 +1463,7 @@ export default function ViewEditor({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-[var(--mf-surface)] border border-[var(--mf-bdr)]/10 rounded-2xl shadow-2xl p-6 space-y-5"
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-[var(--mf-surface)] border border-[var(--mf-bdr)]/10 rounded-2xl shadow-2xl p-6 space-y-5"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">{t("View-Einstellungen")}</h2>
@@ -1587,6 +1588,9 @@ export default function ViewEditor({
                 </div>
               )}
             </div>
+
+            {/* Weihnachten und Silvester: Schnee, Rahmen, Feuerwerk — je Ansicht, anfangs aus. */}
+            <FestiveSettings settings={settings} setSettings={setSettings} />
 
             <p className="text-[11px] text-[var(--mf-fg)]/50 border-t border-[var(--mf-bdr)]/10 pt-3">{t("Nicht vergessen: oben Speichern, sonst greift die Änderung nicht.")}</p>
           </div>

@@ -14,6 +14,7 @@ import { useHaLiveStates } from "@/lib/ha/useHaLiveStates";
 import { calendarOwnSurface } from "@/lib/widgets/calendar-surface";
 import { cameraFullscreenTriggers, cameraTriggerMatches } from "@/lib/widgets/camera-fullscreen";
 import ActionRefusedToast from "@/components/ActionRefusedToast";
+import FestiveLayer from "@/components/festive/FestiveLayer";
 import { useT } from "@/lib/i18n/LocaleProvider";
 
 const ResponsiveGridLayout = WidthProvider(Responsive);
@@ -627,6 +628,9 @@ export default function DashboardView({ params }: { params: Promise<{ id: string
     <ViewThemeScope settings={viewSettings}>
     <div className="relative w-screen h-screen overflow-hidden text-white font-sans bg-black">
       <WallpaperEngine dashboardId={dashboardId} config={wallpaperConfig} advanceSignal={wallpaperAdvanceSeq} />
+      {/* Weihnachten und Silvester (View-Einstellungen): eine Ebene hinter den
+          Kacheln, eine darüber — beide lassen jede Berührung durch. Aus = nichts. */}
+      <FestiveLayer settings={viewSettings?.festive} placement="back" />
       <ActionRefusedToast />
 
       {/* Diese Ansicht gibt es nicht. Bewusst ruhig gehalten — das hier haengt
@@ -733,6 +737,7 @@ export default function DashboardView({ params }: { params: Promise<{ id: string
          </ResponsiveGridLayout>
       </div>
 
+      <FestiveLayer settings={viewSettings?.festive} placement="front" />
     </div>
     </ViewThemeScope>
     </LocaleProvider>

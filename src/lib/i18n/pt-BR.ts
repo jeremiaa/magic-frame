@@ -17,6 +17,7 @@ export const PT_BR: Record<string, string> = {
   "12 Stunden (6:32 PM)": "12 horas (6:32 PM)",
   "Portugiesisch (ter., 27 de mai.)": "Português brasileiro (ter., 27 de mai.)",
   "Heute": "Hoje",
+  "Frohes neues Jahr": "Feliz Ano Novo",
   "Morgen": "Amanhã",
   "heute": "hoje",
   "morgen": "amanhã",
