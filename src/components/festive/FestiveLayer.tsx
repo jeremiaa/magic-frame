@@ -13,7 +13,7 @@
 // Beide Ebenen sind durchsichtig für Finger und Maus (pointer-events: none).
 // Ist nichts eingeschaltet, rendert keine Ebene auch nur ein Element.
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Component, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   countdownNumber,
   decorationsActive,
@@ -33,6 +33,24 @@ import GoldFrame from "./GoldFrame";
 import Fireworks, { type FireworksMode } from "./Fireworks";
 import Countdown from "./Countdown";
 import { FILL, FestiveStyles, useReducedMotion } from "./shared";
+
+/**
+ * Fängt jeden Fehler eines Effekts ab: dann verschwindet nur der Effekt, die
+ * Ansicht läuft weiter. Gedacht für alte Bildschirm-Browser (Tizen, alte
+ * Tablets), auf denen sich nicht alles vorher prüfen lässt.
+ */
+class Quiet extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.warn("[festive] effect switched off after an error", error);
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 /** Die Uhr der Effekte: tickt nur so oft wie nötig (sonst alle 30 s). */
 function useFestiveNow(active: boolean, offsetMs: number): Date {
@@ -100,17 +118,19 @@ export default function FestiveLayer({
   const number = counting ? countdownNumber(now) : 0;
   const greet = counting ? greetingAge(now) : -1;
 
+  // Jeder Effekt mit eigener Sicherung: scheitert das Feuerwerk, bleibt der Schnee.
   const kids: ReactNode[] = [];
+  const add = (key: string, node: ReactNode) => kids.push(<Quiet key={key}>{node}</Quiet>);
   if (placement === "back") {
     if (deco && s.snow !== "off" && !reduced)
-      kids.push(<Snowfall key="snow" style={s.snow} amount={s.snowAmount} depth={s.front ? "back" : "all"} />);
-    if (fwOn && !fwFront && s.fireworks !== "off") kids.push(<Fireworks key="fw" style={s.fireworks} mode={phase} />);
+      add("snow", <Snowfall style={s.snow} amount={s.snowAmount} depth={s.front ? "back" : "all"} />);
+    if (fwOn && !fwFront && s.fireworks !== "off") add("fw", <Fireworks style={s.fireworks} mode={phase} />);
   } else {
-    if (deco && s.frame !== "off") kids.push(<Frame key="frame" style={s.frame} animate={!reduced} />);
+    if (deco && s.frame !== "off") add("frame", <Frame style={s.frame} animate={!reduced} />);
     if (deco && s.snow !== "off" && s.front && !reduced)
-      kids.push(<Snowfall key="snow" style={s.snow} amount={s.snowAmount} depth="near" />);
-    if (fwOn && fwFront && s.fireworks !== "off") kids.push(<Fireworks key="fw" style={s.fireworks} mode={phase} />);
-    if (number > 0 || greet >= 0) kids.push(<Countdown key="count" number={number} greetAge={greet} year={now.getFullYear()} />);
+      add("snow", <Snowfall style={s.snow} amount={s.snowAmount} depth="near" />);
+    if (fwOn && fwFront && s.fireworks !== "off") add("fw", <Fireworks style={s.fireworks} mode={phase} />);
+    if (number > 0 || greet >= 0) add("count", <Countdown number={number} greetAge={greet} year={now.getFullYear()} />);
   }
   if (!kids.length) return null;
 

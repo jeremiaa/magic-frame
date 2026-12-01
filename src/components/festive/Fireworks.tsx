@@ -292,8 +292,10 @@ export default function Fireworks({ style, mode }: { style: FireworksStyle; mode
       ctx.globalCompositeOperation = "source-over";
     };
 
+    let broken = false;
     const frame = (ts: number) => {
       raf = 0;
+      if (broken) return;
       const dt = last ? Math.min(0.05, (ts - last) / 1000) : 1 / 60;
       last = ts;
       // Zu langsam? Die nächsten Explosionen bekommen weniger Funken.
@@ -303,8 +305,16 @@ export default function Fireworks({ style, mode }: { style: FireworksStyle; mode
           slow = 0;
         }
       } else if (slow > 0) slow--;
-      step(dt);
-      draw();
+      try {
+        step(dt);
+        draw();
+      } catch (e) {
+        // Ein alter Browser kann etwas nicht: dann eben kein Feuerwerk — die Ansicht läuft weiter.
+        broken = true;
+        if (timer) clearTimeout(timer);
+        console.warn("[festive] fireworks switched off after an error", e);
+        return;
+      }
       if (rockets.length || parts.length || flashes.length) raf = requestAnimationFrame(frame);
       else {
         last = 0;
@@ -319,6 +329,7 @@ export default function Fireworks({ style, mode }: { style: FireworksStyle; mode
     const schedule = (first: boolean) => {
       if (timer) clearTimeout(timer);
       timer = undefined;
+      if (broken) return;
       const plan = PLAN[modeRef.current] ?? PLAN.off;
       if (!plan.salvo[1] || document.hidden) return;
       const [a, b] = first ? plan.first : plan.gap;
