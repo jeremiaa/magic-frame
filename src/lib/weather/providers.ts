@@ -564,8 +564,13 @@ export async function fetchWeatherUnderground(
 
   const fetches: Promise<any>[] = [
     fetch(twcCurrentUrl, { next: { revalidate: 60 * 15 } }).then((r) => {
-      if (!r.ok) throw new Error(`wunderground current ${r.status}`);
-      return r.json();
+      if (r.ok) return r.json();
+      // Free WU keys issued to PWS owners only cover v2/pws/* and
+      // v3/wx/forecast/daily/5day; v3/wx/observations/current returns 401/403.
+      // With a station ID we can build current conditions from the PWS
+      // reading plus the forecast's current daypart instead of failing.
+      if (stationId && (r.status === 401 || r.status === 403)) return null;
+      throw new Error(`wunderground current ${r.status}`);
     }),
     fetch(twcForecastUrl, { next: { revalidate: 60 * 15 } }).then((r) => {
       if (!r.ok) throw new Error(`wunderground forecast ${r.status}`);
@@ -589,6 +594,21 @@ export async function fetchWeatherUnderground(
   const pws = pwsData?.observations?.[0];
   const pwsMetrics = pws?.[wuUnits === "m" ? "metric" : "imperial"];
 
+  if (!twcCurrent && !pwsMetrics) {
+    // TWC current was refused (PWS-owner key) and the station returned no data.
+    throw new Error("wunderground current unavailable (no TWC observations and no PWS data)");
+  }
+
+  // Fallback condition source when TWC current is unavailable: the first
+  // daypart of the 5-day forecast that hasn't elapsed (TWC nulls out past
+  // dayparts, so the first non-null entry is "now").
+  const dp0 = twcForecast?.daypart?.[0];
+  const nowIdx: number = Array.isArray(dp0?.iconCode)
+    ? dp0.iconCode.findIndex((c: unknown) => c != null)
+    : -1;
+  const dpIconNow = nowIdx >= 0 ? dp0.iconCode[nowIdx] : undefined;
+  const dpDayOrNightNow = nowIdx >= 0 ? dp0.dayOrNight?.[nowIdx] : undefined;
+
   // Current conditions — merge PWS sensor readings with TWC condition data
   const temp = pwsMetrics?.temp ?? twcCurrent?.temperature ?? 0;
   const feelsLike =
@@ -597,8 +617,8 @@ export async function fetchWeatherUnderground(
   const windSpeed = convertWind(pwsMetrics?.windSpeed ?? twcCurrent?.windSpeed);
   const uvIndex = typeof pws?.uv === "number" ? pws.uv : twcCurrent?.uvIndex;
 
-  const isDay =
-    twcCurrent?.dayOrNight === "D" ? 1 : twcCurrent?.dayOrNight === "N" ? 0 : undefined;
+  const dayOrNight = twcCurrent?.dayOrNight ?? dpDayOrNightNow;
+  const isDay = dayOrNight === "D" ? 1 : dayOrNight === "N" ? 0 : undefined;
 
   // Forecast — TWC 5-day format uses parallel arrays
   const fc = twcForecast ?? {};
@@ -622,7 +642,7 @@ export async function fetchWeatherUnderground(
     current: {
       temperature_2m: temp,
       apparent_temperature: feelsLike,
-      weather_code: twcIconToWmo(twcCurrent?.iconCode),
+      weather_code: twcIconToWmo(twcCurrent?.iconCode ?? dpIconNow),
       relative_humidity_2m: humidity,
       wind_speed_10m: windSpeed,
       is_day: isDay,
