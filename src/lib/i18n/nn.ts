@@ -1075,7 +1075,7 @@ export const NN: Record<string, string> = {
   "Immich API (Album)": "Immich API (album)",
   "Geteiltes iCloud-Album": "Delt iCloud-album",
   "Öffentlicher Link zum geteilten iCloud-Album": "Offentleg lenkje til det delte iCloud-albumet",
-  "Nimm den öffentlichen Link aus dem Teilen-Menü des Albums. Jeder mit dem Link kann die Fotos sehen. iCloud-Links laufen über Apples öffentlichen Dienst für geteilte Alben.": "Bruk den offentlege lenkja frå delingsmenyen til albumet. Alle som har lenkja, kan sjå bileta. iCloud-lenkjer vert handterte av den offentlege tenesta til Apple for delte album.",
+  "Nimm den öffentlichen Link aus dem Teilen-Menü des Albums (photos.icloud.com/shared/album/… oder www.icloud.com/sharedalbum/#…). Jeder mit dem Link kann die Fotos sehen. iCloud-Links laufen über Apples öffentlichen Dienst für geteilte Alben.": "Bruk den offentlege lenkja frå delingsmenyen til albumet (photos.icloud.com/shared/album/… eller www.icloud.com/sharedalbum/#…). Alle som har lenkja, kan sjå bileta. iCloud-lenkjer vert handterte av den offentlege tenesta til Apple for delte album.",
   "Nach Abschnitten gruppieren": "Grupper etter seksjonar",
   "Zeigt die Abschnitte des Todoist-Projekts als Überschriften. Welche Aufgaben geladen werden, ändert sich dadurch nicht.": "Viser seksjonane i Todoist-prosjektet som overskrifter. Kva oppgåver som vert lasta inn, endrar seg ikkje.",
   "20 mitgelieferte Bilder — kein Setup nötig. Ideal als Start für einen neuen View. Du kannst jederzeit auf eine eigene Quelle (Immich, NAS, URL) wechseln.": "20 medfølgjande bilete — ikkje behov for oppsett. Perfekt som start for ei ny visning. Du kan når som helst byta til ei eiga kjelde (Immich, NAS, URL).",

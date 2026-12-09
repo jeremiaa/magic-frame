@@ -1076,7 +1076,7 @@ export const EN: Record<string, string> = {
   "Immich API (Album)": "Immich API (album)",
   "Geteiltes iCloud-Album": "iCloud Shared Album",
   "Öffentlicher Link zum geteilten iCloud-Album": "Public iCloud Shared Album link",
-  "Nimm den öffentlichen Link aus dem Teilen-Menü des Albums. Jeder mit dem Link kann die Fotos sehen. iCloud-Links laufen über Apples öffentlichen Dienst für geteilte Alben.": "Use the public link from the album’s Share menu. Anyone with the link can view its photos. iCloud links are handled by Apple’s public shared-album service.",
+  "Nimm den öffentlichen Link aus dem Teilen-Menü des Albums (photos.icloud.com/shared/album/… oder www.icloud.com/sharedalbum/#…). Jeder mit dem Link kann die Fotos sehen. iCloud-Links laufen über Apples öffentlichen Dienst für geteilte Alben.": "Use the public link from the album’s Share menu (photos.icloud.com/shared/album/… or www.icloud.com/sharedalbum/#…). Anyone with the link can view its photos. iCloud links are handled by Apple’s public shared-album service.",
   "Nach Abschnitten gruppieren": "Group by section",
   "Zeigt die Abschnitte des Todoist-Projekts als Überschriften. Welche Aufgaben geladen werden, ändert sich dadurch nicht.": "Shows the Todoist project's sections as headings. Which tasks are loaded does not change.",
   "20 mitgelieferte Bilder — kein Setup nötig. Ideal als Start für einen neuen View. Du kannst jederzeit auf eine eigene Quelle (Immich, NAS, URL) wechseln.": "20 bundled images — no setup needed. Ideal as a start for a new view. You can switch to your own source (Immich, NAS, URL) any time.",

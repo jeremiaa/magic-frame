@@ -4,7 +4,9 @@ import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import {
   choosePhotoDerivative,
+  fetchCloudKitAlbumListing,
   fetchSharedAlbumJson,
+  isValidCloudKitAssetId,
   parseIcloudSharedAlbumUrl,
   type IcloudPhoto,
 } from "@/lib/wallpaper-engine/icloud";
@@ -15,6 +17,36 @@ const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 export const dynamic = "force-dynamic";
 
 const MAX_PLAYLIST = 1500;
+
+function shuffleInPlace<T>(items: T[]) {
+  // Fisher–Yates sample to avoid returning an excessive playlist to displays.
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+}
+
+function buildPhotoMetadata(
+  showMetadata: boolean,
+  dateLocale: string,
+  caption?: string,
+  timestamp?: number,
+): Record<string, string> | undefined {
+  if (!showMetadata) return undefined;
+  const metadata: Record<string, string> = {};
+  if (caption) metadata.locationName = String(caption).slice(0, 160);
+  if (timestamp) {
+    const date = new Date(Number(timestamp));
+    if (!Number.isNaN(date.getTime())) {
+      metadata.dateTaken = new Intl.DateTimeFormat(dateLocale, {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      }).format(date);
+    }
+  }
+  return metadata;
+}
 
 export async function GET(req: NextRequest) {
   try {
@@ -27,6 +59,32 @@ export async function GET(req: NextRequest) {
     if (typeof wp.icloudUrl !== "string" || !wp.icloudUrl) return NextResponse.json({ error: "Add a public iCloud Shared Album link in Wallpaper settings." }, { status: 400 });
 
     const album = parseIcloudSharedAlbumUrl(String(wp.icloudUrl));
+    const dateLocale = intlDateLocale(req.nextUrl.searchParams.get("lang"));
+    const showMetadata = wp.showMetadata === true;
+
+    if (album.kind === "cloudkit") {
+      const listing = await fetchCloudKitAlbumListing(album.shortGUID, AbortSignal.timeout(20_000));
+      if (listing.totalAssets === 0 && listing.photos.length === 0) {
+        return NextResponse.json({ error: "This shared album has no photos available." }, { status: 404 });
+      }
+
+      const displayable = listing.photos.filter((photo) => isValidCloudKitAssetId(photo.assetId));
+      if (displayable.length === 0) {
+        return NextResponse.json({ error: "Apple did not provide displayable photo versions for this album." }, { status: 404 });
+      }
+
+      shuffleInPlace(displayable);
+
+      const playlist = displayable.slice(0, MAX_PLAYLIST).map((photo) => ({
+        id: photo.assetId,
+        url: `/api/wallpaper/icloud/photo?dashboardId=${encodeURIComponent(dashboardId)}&asset=${encodeURIComponent(photo.assetId)}`,
+        orientation: photo.height > photo.width ? "portrait" : "landscape",
+        metadata: buildPhotoMetadata(showMetadata, dateLocale, photo.caption, photo.timestamp),
+      }));
+
+      return NextResponse.json(playlist, { headers: { "Cache-Control": "no-store" } });
+    }
+
     const stream = await fetchSharedAlbumJson<{ photos?: IcloudPhoto[] }>(
       album,
       "webstream",
@@ -46,32 +104,16 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Apple did not provide displayable photo versions for this album." }, { status: 404 });
     }
 
-    // Fisher–Yates sample to avoid returning an excessive playlist to displays.
-    for (let i = withDerivatives.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [withDerivatives[i], withDerivatives[j]] = [withDerivatives[j], withDerivatives[i]];
-    }
+    shuffleInPlace(withDerivatives);
 
     const playlist = withDerivatives.slice(0, MAX_PLAYLIST).map(({ photo, checksum }) => {
       const width = Number(photo.width || 0);
       const height = Number(photo.height || 0);
-      const dateLocale = intlDateLocale(req.nextUrl.searchParams.get("lang"));
-      let metadata: Record<string, string> | undefined;
-      if (wp.showMetadata === true) {
-        metadata = {};
-        if (photo.caption) metadata.locationName = String(photo.caption).slice(0, 160);
-        if (photo.timestamp) {
-          const date = new Date(Number(photo.timestamp));
-          if (!Number.isNaN(date.getTime())) {
-            metadata.dateTaken = new Intl.DateTimeFormat(dateLocale, { day: "2-digit", month: "long", year: "numeric" }).format(date);
-          }
-        }
-      }
       return {
         id: photo.photoGuid,
         url: `/api/wallpaper/icloud/photo?dashboardId=${encodeURIComponent(dashboardId)}&checksum=${encodeURIComponent(checksum)}`,
         orientation: height > width ? "portrait" : "landscape",
-        metadata,
+        metadata: buildPhotoMetadata(showMetadata, dateLocale, photo.caption, photo.timestamp),
       };
     });
 

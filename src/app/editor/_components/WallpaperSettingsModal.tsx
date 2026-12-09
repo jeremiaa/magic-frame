@@ -403,12 +403,12 @@ export default function WallpaperSettingsModal({
                       <input
                          type="url" value={wallpaper.icloudUrl || ''}
                          onChange={(e) => setWallpaper({ ...wallpaper, icloudUrl: e.target.value })}
-                         placeholder="https://www.icloud.com/sharedalbum/#..."
+                         placeholder="https://photos.icloud.com/shared/album/..."
                          className="w-full bg-[var(--mf-surface)] border border-[var(--mf-bdr)]/10 text-[var(--mf-fg)] rounded-xl p-4 outline-none focus:border-blue-500 transition-colors"
                       />
                    </div>
                    <p className="text-[11px] text-[var(--mf-fg)]/50 leading-relaxed">
-                      {t("Nimm den öffentlichen Link aus dem Teilen-Menü des Albums. Jeder mit dem Link kann die Fotos sehen. iCloud-Links laufen über Apples öffentlichen Dienst für geteilte Alben.")}
+                      {t("Nimm den öffentlichen Link aus dem Teilen-Menü des Albums (photos.icloud.com/shared/album/… oder www.icloud.com/sharedalbum/#…). Jeder mit dem Link kann die Fotos sehen. iCloud-Links laufen über Apples öffentlichen Dienst für geteilte Alben.")}
                    </p>
                 </div>
              ) : wallpaper.source === 'webdav' ? (
