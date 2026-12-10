@@ -27,6 +27,7 @@ length of time, and they do not all clear at once.
 | The server, in memory | Each iCal calendar feed | 10 minutes |
 | The server, in memory | Home Assistant notifications | 4 seconds |
 | The server, in memory | The update check against GitHub | 6 hours |
+| The server, in memory | Icons from sets other than MDI and Lucide | Until it restarts |
 | The calendar widget itself | Its events | Refetched every 15 minutes |
 
 **What to do**, in this order — stop as soon as it works:
@@ -382,6 +383,26 @@ into the widget's settings and save the view. For Home Assistant you can also
 lift the limit with `MAGIC_FRAME_HA_ACTION_UNRESTRICTED=1` in `.env` (add-on:
 the `ha_action_unrestricted` option). See
 [Users and security](users-and-security.md).
+
+---
+
+## Icons are missing on a display without internet
+
+**Symptom.** The editor shows every icon, but a wall panel that is kept offline
+shows tiles without them. The weather icons are there.
+
+**Cause.** Up to 1.5.15 a display fetched every icon drawing from
+`api.iconify.design` while showing it. Only the weather icons came with Magic
+Frame (#148).
+
+Since 1.5.16 a display asks Magic Frame first. The MDI and Lucide sets come
+with it, so those icons show even when neither the display nor the server has
+internet. Icons from other sets come through the server: it fetches them from
+Iconify once and keeps them until it restarts. A display reaches Iconify itself
+only when the server cannot help.
+
+**What to do:** update. If an icon from another set stays missing, the server
+has no internet either. Pick an `mdi:` or `lucide:` icon instead.
 
 ---
 
