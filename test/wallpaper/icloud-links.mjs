@@ -4,6 +4,7 @@
 //   node test/wallpaper/icloud-links.mjs
 import assert from 'node:assert/strict';
 import {
+  choosePhotoDerivative,
   clearIcloudCloudKitCaches,
   extractCloudKitPhotos,
   fetchCloudKitAlbumListing,
@@ -69,6 +70,44 @@ eq(
   { kind: 'sharedstreams', token: 'FAKE-TOKEN', serverPartition: 12, streamGuid: 'FAKE-STREAM-GUID' },
   'parses legacy #v2;... link',
 );
+const fakeDToken = 'D2JFakeBase64UrlToken_With-HyphenAndUnderscore0123456789ABCDEFabcdef_012345678';
+const legacyD = parseIcloudSharedAlbumUrl(`https://www.icloud.com/sharedalbum/#${fakeDToken}`);
+eq(
+  legacyD,
+  { kind: 'sharedstreams', token: fakeDToken, serverPartition: 143 },
+  'parses long #D... token containing underscore and hyphen',
+);
+eq(
+  sharedAlbumBaseUrl(legacyD),
+  `https://p143-sharedstreams.icloud.com/${encodeURIComponent(fakeDToken)}/sharedstreams`,
+  'builds sharedstreams base URL for #D... album',
+);
+eq(
+  parseIcloudSharedAlbumUrl(`https://www.icloud.com/sharedalbum/#${fakeDToken};11111111-2222-3333-4444-555555555555`),
+  { kind: 'sharedstreams', token: fakeDToken, serverPartition: 143 },
+  'strips optional ;photoGuid suffix from sharedstreams link',
+);
+eq(
+  parseIcloudSharedAlbumUrl('https://www.icloud.com/sharedalbum/#A5Fake_Token-123'),
+  { kind: 'sharedstreams', token: 'A5Fake_Token-123', serverPartition: 5 },
+  'parses #A... token containing underscore and hyphen',
+);
+
+step('Sharedstreams derivative selection');
+eq(
+  choosePhotoDerivative({
+    photoGuid: '11111111-2222-3333-4444-555555555555',
+    width: '1537',
+    height: '2305',
+    derivatives: {
+      '385': { checksum: '01thumbchecksum000000000000000000000000000', width: '257', height: '385' },
+      '2305': { checksum: '01largechecksum000000000000000000000000000', width: '1537', height: '2305' },
+      unsized: { checksum: '01unsizedchecksum0000000000000000000000000' },
+    },
+  }),
+  '01largechecksum000000000000000000000000000',
+  'picks largest derivative when width/height are numeric strings',
+);
 
 step('URL parsing: rejection cases');
 for (const [label, badUrl] of [
@@ -85,6 +124,10 @@ for (const [label, badUrl] of [
   ['extra path segment', `https://photos.icloud.com/shared/album/${FAKE_SHORT_GUID}/extra`],
   ['legacy missing hash', 'https://www.icloud.com/sharedalbum/'],
   ['legacy unsupported token', 'https://www.icloud.com/sharedalbum/#Z00Unsupported'],
+  ['legacy non-base62 partition in #A token', 'https://www.icloud.com/sharedalbum/#A_FakeToken123'],
+  ['legacy non-base62 partition in #D token', 'https://www.icloud.com/sharedalbum/#D2_FakeToken123'],
+  ['legacy empty photoGuid suffix', 'https://www.icloud.com/sharedalbum/#B00FakeToken12345;'],
+  ['legacy invalid photoGuid suffix', 'https://www.icloud.com/sharedalbum/#B00FakeToken12345;../bad'],
   ['legacy incomplete v2', 'https://www.icloud.com/sharedalbum/#v2;12;ONLYGUID'],
   ['legacy malformed percent encoding', 'https://www.icloud.com/sharedalbum/#%ZZ'],
 ]) {

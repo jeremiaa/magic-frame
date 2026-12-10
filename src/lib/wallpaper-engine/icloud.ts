@@ -15,12 +15,12 @@ export type IcloudAlbum = IcloudSharedStreamsAlbum | IcloudCloudKitAlbum;
 
 export type IcloudPhoto = {
   photoGuid: string;
-  width?: number;
-  height?: number;
+  width?: number | string;
+  height?: number | string;
   caption?: string;
   timestamp?: number;
-  derivatives: Array<{ checksum: string; width?: number; height?: number }>
-    | Record<string, { checksum: string; width?: number; height?: number }>;
+  derivatives: Array<{ checksum: string; width?: number | string; height?: number | string }>
+    | Record<string, { checksum: string; width?: number | string; height?: number | string }>;
 };
 
 export type CloudKitFieldValue = {
@@ -275,14 +275,22 @@ export function parseIcloudSharedAlbumUrl(input: string): IcloudAlbum {
     return { kind: "sharedstreams", token, serverPartition, streamGuid };
   }
 
-  // Legacy links use a capital-letter token. Apple base62-decodes the
+  // Legacy links use a capital-letter token (optionally followed by ';photoGuid'
+  // when copied while viewing a single photo). Apple base62-decodes the
   // character after A, or the next two after B/C/D, as the initial partition.
-  // The complete token is sent to Apple, matching its official web client.
-  if (/^A[0-9A-Za-z]{7,}$/.test(hash)) {
-    return { kind: "sharedstreams", token: hash, serverPartition: base62ToNumber(hash.slice(1, 2)) };
+  // Newer #D... tokens are longer base64url-style tokens that can include '-'
+  // and '_' after the base62 partition prefix. The complete token is sent to
+  // Apple, matching its official web client.
+  const semiIndex = hash.indexOf(";");
+  const v3Token = semiIndex >= 0 ? hash.slice(0, semiIndex) : hash;
+  const photoSuffix = semiIndex >= 0 ? hash.slice(semiIndex + 1) : "";
+  const validPhotoSuffix = semiIndex < 0 || /^[0-9A-Za-z-]+$/.test(photoSuffix);
+
+  if (validPhotoSuffix && /^A[0-9A-Za-z][0-9A-Za-z_-]{6,}$/.test(v3Token)) {
+    return { kind: "sharedstreams", token: v3Token, serverPartition: base62ToNumber(v3Token.slice(1, 2)) };
   }
-  if (/^[BCD][0-9A-Za-z]{7,}$/.test(hash)) {
-    return { kind: "sharedstreams", token: hash, serverPartition: base62ToNumber(hash.slice(1, 3)) };
+  if (validPhotoSuffix && /^[BCD][0-9A-Za-z]{2}[0-9A-Za-z_-]{5,}$/.test(v3Token)) {
+    return { kind: "sharedstreams", token: v3Token, serverPartition: base62ToNumber(v3Token.slice(1, 3)) };
   }
 
   throw new Error("This iCloud Shared Album link format is unsupported. Please copy a fresh public link from Photos.");
@@ -339,6 +347,15 @@ export async function fetchSharedAlbumJson<T>(
   throw new Error("Apple could not resolve the Shared Album server.");
 }
 
+function parsePhotoDimension(value: number | string | undefined): number | null {
+  if (typeof value === "number") return Number.isFinite(value) && value >= 0 ? value : null;
+  if (typeof value === "string" && value.trim()) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+  }
+  return null;
+}
+
 export function choosePhotoDerivative(photo: IcloudPhoto) {
   const derivatives = (Array.isArray(photo.derivatives)
     ? photo.derivatives
@@ -346,10 +363,16 @@ export function choosePhotoDerivative(photo: IcloudPhoto) {
     .filter((d) => d?.checksum);
   if (derivatives.length === 0) return null;
   // Prefer a usable large derivative without downloading the original full
-  // resolution on the server. Dimensions are optional in some stream versions.
-  const sized = derivatives.filter((d) => Number.isFinite(d.width) && Number.isFinite(d.height));
+  // resolution on the server. Dimensions are optional and may arrive as
+  // numeric strings in Apple's webstream JSON.
+  const sized = derivatives.filter(
+    (d) => parsePhotoDimension(d.width) !== null && parsePhotoDimension(d.height) !== null,
+  );
   const best = (sized.length ? sized : derivatives).reduce((a, b) =>
-    ((b.width ?? 0) * (b.height ?? 0)) > ((a.width ?? 0) * (a.height ?? 0)) ? b : a
+    ((parsePhotoDimension(b.width) ?? 0) * (parsePhotoDimension(b.height) ?? 0)) >
+    ((parsePhotoDimension(a.width) ?? 0) * (parsePhotoDimension(a.height) ?? 0))
+      ? b
+      : a,
   );
   return best.checksum;
 }
