@@ -165,7 +165,11 @@ export function expandIcsEvents(
         }
         // Only occurrences inside the window count towards the cap: a series
         // that started long ago has many earlier ones to walk past first.
-        if (next.compare(windowStartIcal) < 0) continue;
+        // An occurrence that started before the window but is still running
+        // (a weekend away, a night shift) is inside it, as for one-off events.
+        const nextEnd = next.clone();
+        nextEnd.addDuration(event.duration);
+        if (nextEnd.compare(windowStartIcal) < 0) continue;
         if (next.compare(windowEndIcal) > 0) break;
         iterations++;
 
