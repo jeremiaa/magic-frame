@@ -14,6 +14,15 @@ scripts/check-wiki.mjs prüft, dass die Version aus package.json hier steht.
 
 What each version changes, in short. The full notes are on the [releases page](https://github.com/jeremiaa/magic-frame/releases).
 
+## 1.5.16
+
+- **New: Christmas and New Year**, off until you switch it on in a view's settings. Snow, a festive border and fireworks on New Year's Eve, with a countdown to midnight if you like. The tiles stay in front and taps go through. By default it only runs from the first Sunday of Advent to 6 January.
+- MDI and Lucide icons show on displays without internet. Before, a display fetched every icon from the internet while showing it. Reported by @sorynl.
+- A recurring event that is already running shows in the calendar. By @jayhemnani9910.
+- Weather Underground works with the free key for weather station owners. By @chhumphrey.
+
+[Full notes for 1.5.16](https://github.com/jeremiaa/magic-frame/releases/tag/v1.5.16)
+
 ## 1.5.15
 
 - Custom modules work on a display again. Since 1.5.14 a module tile stayed empty on a wall panel when its calendar or entity sat in a settings line like `calendar.formula_1|#e10600` or in the module's code. Everything a module on a view names now counts as on that view. Reported by @Cptkex82.
