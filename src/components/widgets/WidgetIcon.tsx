@@ -1,7 +1,18 @@
 "use client";
 
-import { Icon as IconifyIcon } from "@iconify/react";
+import { Icon as IconifyIcon, addAPIProvider } from "@iconify/react";
 import type { ComponentProps, CSSProperties } from "react";
+import { withBase } from "@/lib/base-path";
+
+// Iconify-Daten zuerst von Magic Frame selbst (src/app/api/icons): MDI und
+// Lucide liegen im Abbild, andere Sets holt der Server einmal und behält sie.
+// So zeigt auch ein Wandpanel ohne Internet seine Icons (#148). Nur wenn der
+// eigene Server nicht antworten kann, fragt der Bildschirm wie bisher Iconify.
+if (typeof window !== "undefined") {
+  addAPIProvider("", {
+    resources: [withBase("/api/icons"), "https://api.iconify.design", "https://api2.iconify.design"],
+  });
+}
 
 // Drop-in-Ersatz für @iconify/react's <Icon>: versteht zusätzlich lokale
 // Meteocons-IDs und rendert die als <img> direkt aus public/weather/meteocons/
