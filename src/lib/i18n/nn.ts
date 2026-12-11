@@ -2342,4 +2342,20 @@ export const NN: Record<string, string> = {
   "Der Tunnel läuft über Cloudflare; mit dem Start gelten deren Nutzungsbedingungen.":
     "Tunnelen går via Cloudflare; ved oppstart gjeld bruksvilkåra deira.",
   "Was genau von außen erreichbar ist": "Kva som eigentleg er tilgjengeleg utanfrå",
+  // ── Web page widget ──
+  "Webseite": "Nettside",
+  "Nur http- und https-Adressen sind erlaubt.": "Berre http- og https-adresser er tillatne.",
+  "Adresse in den Einstellungen eintragen.": "Skriv inn ei adresse i innstillingane.",
+  "https://… oder ein <iframe>-Einbettungscode": "https://… eller ein <iframe>-innbyggingskode",
+  "Ein eingefügter <iframe>-Code wird auf seine Adresse gekürzt. Viele Seiten verbieten die Einbettung und bleiben leer (z. B. Google-Suche, die meisten Nachrichtenseiten). Gedacht für Seiten, die sich einbetten lassen, etwa einen Google-Kalender.": "Ein innlimt <iframe>-kode blir korta ned til adressa. Mange nettstader tillèt ikkje innbygging og blir verande tomme (t.d. Google-søk, dei fleste nyheitssider). Meint for sider som kan byggjast inn, som ein Google-kalender.",
+  "Zoom": "Zoom",
+  "Unter 100 % passt mehr von der Seite in die Kachel, über 100 % wird alles größer.": "Under 100 % får meir av sida plass i flisa, over 100 % blir alt større.",
+  "Neu laden alle": "Last inn på nytt kvar",
+  "Nie": "Aldri",
+  "Minuten": "minutt",
+  "Für Seiten, die sich nicht selbst aktualisieren.": "For sider som ikkje oppdaterer seg sjølve.",
+  "Dunkel darstellen": "Vis mørkt",
+  "Kehrt helle Seiten um, damit sie zum dunklen Display passen. Farben bleiben erkennbar, Fotos wirken verfremdet.": "Inverterer lyse sider så dei passar til ein mørk skjerm. Fargane er framleis kjennelege, bilete ser rare ut.",
+  "Antippen erlauben": "Tillat trykk",
+  "Aus: Berührungen gehen nicht an die Seite, niemand verirrt sich beim Antippen auf eine andere Seite.": "Av: berøringar når ikkje sida, så ingen hamnar på ei anna side ved å trykke.",
 };

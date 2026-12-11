@@ -31,6 +31,7 @@ import {
   Leaf,
   Type as TypeIcon,
   GraduationCap,
+  Globe,
   Copy,
   Layers,
   ExternalLink,
@@ -62,6 +63,7 @@ const WIDGET_META: Record<string, { color: string; Icon: any }> = {
   "StatusWidget.tsx":          { color: "rgba(14,165,233,0.55)",  Icon: Activity },
   "TextWidget.tsx":            { color: "rgba(14,165,233,0.55)",  Icon: TypeIcon },
   "SchoolRotationWidget.tsx":  { color: "rgba(59,130,246,0.55)",  Icon: GraduationCap },
+  "WebPageWidget.tsx":         { color: "rgba(100,116,139,0.55)", Icon: Globe },
 };
 
 const SUPPORTED_TYPES = new Set([

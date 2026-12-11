@@ -453,6 +453,15 @@ const schoolRotationConfig = baseConfig.extend({
   accentColor: z.string().optional(),
 }).passthrough();
 
+const webPageConfig = baseConfig.extend({
+  // http(s) only — enforced again where the iframe is rendered.
+  url: z.string().optional(),
+  zoom: z.number().min(25).max(300).optional(),
+  refreshMinutes: z.number().min(0).max(1440).optional(),
+  interactive: z.boolean().optional(),
+  darkMode: z.boolean().optional(),
+}).passthrough();
+
 // Custom-Modul-Widget: type beginnt mit "custom:". Config ist beliebig
 // (passthrough), weil jedes Modul sein eigenes Field-Schema im Manifest hat.
 // Validierung der Felder passiert client-seitig im Inspector.
@@ -606,6 +615,9 @@ export const widgetLayoutItemSchema = z.union([
   z
     .object({ type: z.literal("SchoolRotationWidget.tsx"), config: schoolRotationConfig })
     .merge(commonWidgetFields()),
+  z
+    .object({ type: z.literal("WebPageWidget.tsx"), config: webPageConfig })
+    .merge(commonWidgetFields()),
   ]),
 ]);
 
@@ -656,6 +668,7 @@ export const WIDGET_CONFIG_SCHEMAS: Record<string, z.ZodTypeAny> = {
   "StatusWidget.tsx": statusConfig,
   "TextWidget.tsx": textConfig,
   "SchoolRotationWidget.tsx": schoolRotationConfig,
+  "WebPageWidget.tsx": webPageConfig,
 };
 
 export const layoutSchema = z.array(widgetLayoutItemSchema);

@@ -26,7 +26,7 @@
         }
       ],
       "takenAt": {
-        "src/app/view/[id]/page.tsx": "4f7940e2ee99",
+        "src/app/view/[id]/page.tsx": "72eaac96a2af",
         "src/components/WallpaperEngine.tsx": "93291abbaf50"
       }
     },
@@ -532,7 +532,7 @@
         }
       ],
       "takenAt": {
-        "src/app/view/[id]/page.tsx": "4f7940e2ee99",
+        "src/app/view/[id]/page.tsx": "72eaac96a2af",
         "src/components/WallpaperEngine.tsx": "93291abbaf50"
       }
     },
@@ -556,7 +556,7 @@
         }
       ],
       "takenAt": {
-        "src/app/view/[id]/page.tsx": "4f7940e2ee99"
+        "src/app/view/[id]/page.tsx": "72eaac96a2af"
       }
     },
     {
@@ -630,7 +630,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/page.tsx": "a52bfab3881f"
+        "src/app/editor/(app)/page.tsx": "2191c2334182"
       }
     },
     {
@@ -652,7 +652,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/page.tsx": "a52bfab3881f"
+        "src/app/editor/(app)/page.tsx": "2191c2334182"
       }
     },
     {
@@ -674,13 +674,13 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/views/[id]/page.tsx": "0704179ac4ec"
+        "src/app/editor/(app)/views/[id]/page.tsx": "35d14c1b5056"
       }
     },
     {
       "id": "widgets-add-palette",
       "page": "widgets.md",
-      "caption": "The 'Add widget' palette down the left of the editor, each of the 20 widgets a row with its icon and a plus.",
+      "caption": "The 'Add widget' palette down the left of the editor, each of the 21 widgets a row with its icon and a plus.",
       "shows": [
         "src/app/editor/_components/AddWidgetModal.tsx",
         "src/app/editor/(app)/views/[id]/page.tsx"
@@ -697,8 +697,8 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/_components/AddWidgetModal.tsx": "a33438054a4a",
-        "src/app/editor/(app)/views/[id]/page.tsx": "0704179ac4ec"
+        "src/app/editor/_components/AddWidgetModal.tsx": "04f72d84b57d",
+        "src/app/editor/(app)/views/[id]/page.tsx": "35d14c1b5056"
       }
     },
     {
@@ -1241,7 +1241,7 @@
       ],
       "takenAt": {
         "src/components/WallpaperEngine.tsx": "93291abbaf50",
-        "src/app/view/[id]/page.tsx": "4f7940e2ee99"
+        "src/app/view/[id]/page.tsx": "72eaac96a2af"
       }
     },
     {
@@ -1266,7 +1266,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/views/[id]/page.tsx": "0704179ac4ec"
+        "src/app/editor/(app)/views/[id]/page.tsx": "35d14c1b5056"
       }
     },
     {
@@ -1291,7 +1291,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/views/[id]/page.tsx": "0704179ac4ec"
+        "src/app/editor/(app)/views/[id]/page.tsx": "35d14c1b5056"
       }
     },
     {

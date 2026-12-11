@@ -41,6 +41,7 @@ import {
   Leaf,
   Type as TypeIcon,
   GraduationCap,
+  Globe,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -88,6 +89,7 @@ const WIDGET_CATALOG: {
   { type: "StatusWidget.tsx", label: "Status", icon: <Activity size={16} /> },
   { type: "TextWidget.tsx", label: "Text", icon: <TypeIcon size={16} /> },
   { type: "SchoolRotationWidget.tsx", label: "Schulrotation", icon: <GraduationCap size={16} /> },
+  { type: "WebPageWidget.tsx", label: "Webseite", icon: <Globe size={16} /> },
 ];
 
 
@@ -407,6 +409,20 @@ function widgetSkeletonFor(type: string, accentHex: string): React.ReactNode {
             <div className="rounded-full" style={{ height: "12%", width: "36%", backgroundColor: dimmer, minHeight: 2 }} />
             <div className="rounded-full" style={{ height: "12%", width: "36%", backgroundColor: faint, minHeight: 2 }} />
           </div>
+        </div>
+      );
+
+    case "WebPageWidget.tsx":
+      // Browser window: a title bar with three dots over a content block.
+      return (
+        <div className="w-full h-full flex flex-col p-[8%] gap-[6%]">
+          <div className="flex items-center gap-[3%]" style={{ height: "12%" }}>
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="rounded-full h-full aspect-square" style={{ backgroundColor: dim, minHeight: 3 }} />
+            ))}
+            <div className="rounded-full flex-1" style={{ height: "70%", backgroundColor: faint, minHeight: 2 }} />
+          </div>
+          <div className="rounded-md flex-1" style={{ backgroundColor: dimmer }} />
         </div>
       );
 
