@@ -132,7 +132,7 @@ Both of these disappear in **Randlos** (Edge-to-edge) mode; see
 
 ## The widget catalogue
 
-The left column lists every widget you can add — 20 types, described in
+The left column lists every widget you can add — 21 types, described in
 [Widgets](widgets.md):
 
 Uhr (Clock), Wetter (Weather), Kalender (Calendar), HA Entity, Buttons,
@@ -259,7 +259,7 @@ Two things it does not have:
 - **A grid.** You cannot drag a widget to a position here. Set the position
   numerically in the inspector's Layout tab, or do the arranging on a computer.
 - **Custom modules.** Its **Neues Modul wählen** (Choose new module) dialog
-  offers all 20 built-in types, but not the modules you installed yourself. Add
+  offers all 21 built-in types, but not the modules you installed yourself. Add
   those from the desktop editor.
 
 ## What the editor does not do

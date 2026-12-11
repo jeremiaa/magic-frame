@@ -14,7 +14,7 @@ settings it talks about in full, so a single section is a usable answer.
 # Widgets
 
 A **widget** is one tile on a view — the clock, the weather, a photo, a light
-switch. There are 20 kinds. This page is the catalogue, and then the settings
+switch. There are 21 kinds. This page is the catalogue, and then the settings
 that every one of them has, whatever kind it is.
 
 A **view** is one screenful shown at one address; you build it in the editor,
@@ -44,14 +44,15 @@ described in [The editor](the-editor.md).
 | To-dos (`Todos`) | `TodosWidget.tsx` | Tasks, optionally filtered to one person | [Family widgets](widgets-family.md) |
 | Text | `TextWidget.tsx` | A heading or caption that labels the widgets around it | [Labelling a view](#labelling-a-view), below |
 | School Rotation (`Schulrotation`) | `SchoolRotationWidget.tsx` | A rotating school day schedule per child, with holiday support and weekly reminders | [Family widgets](widgets-family.md) |
+| Web page (`Webseite`) | `WebPageWidget.tsx` | Another web page in a tile, such as a Google Calendar embed | [Media and photos](widgets-media.md) |
 
-Anything beyond these 20 is a **custom module** — a widget somebody else wrote,
+Anything beyond these 21 is a **custom module** — a widget somebody else wrote,
 installed under `Editor → Modules`. Its type id starts with `custom:` instead
 of ending in `.tsx`. See [Custom modules](custom-modules.md).
 
 ## Adding one
 
-![The 'Add widget' palette down the left of the editor, each of the 20 widgets a row with its icon and a plus.](img/widgets-add-palette.png)
+![The 'Add widget' palette down the left of the editor, each of the 21 widgets a row with its icon and a plus.](img/widgets-add-palette.png)
 
 1. Open `/editor`, sign in, and click the view you want to change.
 2. Down the left of the canvas is the **Add widget** (`Widget hinzufügen`)
@@ -81,7 +82,7 @@ get renamed once released: renaming one would break every layout that uses it.
 
 Select a widget in the editor and the inspector opens with three tabs:
 **Layout**, **Text & colour** (`Text & Farbe`) and **Content** (`Inhalt`). The
-first two are the same for all 20 widgets; the Content tab is what the
+first two are the same for all 21 widgets; the Content tab is what the
 individual widget pages document.
 
 ### Layout
@@ -496,7 +497,7 @@ another.
 ## A widget
 
 A **widget** is one tile on a view: the clock, the weather, the calendar, a
-photo, a light switch. There are 20 kinds, listed in [Widgets](widgets.md).
+photo, a light switch. There are 21 kinds, listed in [Widgets](widgets.md).
 
 Two things about widgets matter everywhere else in this wiki:
 
@@ -1382,7 +1383,7 @@ Both of these disappear in **Randlos** (Edge-to-edge) mode; see
 
 ## The widget catalogue
 
-The left column lists every widget you can add — 20 types, described in
+The left column lists every widget you can add — 21 types, described in
 [Widgets](widgets.md):
 
 Uhr (Clock), Wetter (Weather), Kalender (Calendar), HA Entity, Buttons,
@@ -1509,7 +1510,7 @@ Two things it does not have:
 - **A grid.** You cannot drag a widget to a position here. Set the position
   numerically in the inspector's Layout tab, or do the arranging on a computer.
 - **Custom modules.** Its **Neues Modul wählen** (Choose new module) dialog
-  offers all 20 built-in types, but not the modules you installed yourself. Add
+  offers all 21 built-in types, but not the modules you installed yourself. Add
   those from the desktop editor.
 
 ## What the editor does not do
@@ -4649,14 +4650,14 @@ For a single widget that appears with a state, you do not need a button at all �
 
 # Media and photo widgets
 
-Five widgets that put something to look at on the screen: the **Image** widget
+Six widgets that put something to look at on the screen: the **Image** widget
 (`ImageWidget.tsx`), the **Media Player** (`MediaPlayerWidget.tsx`), the **RSS
-Feed** (`RssWidget.tsx`), the **QR Code** (`QrWidget.tsx`) and the **Status**
-card (`StatusWidget.tsx`).
+Feed** (`RssWidget.tsx`), the **QR Code** (`QrWidget.tsx`), the **Status**
+card (`StatusWidget.tsx`) and the **Web page** (`WebPageWidget.tsx`).
 
-All five have the shared settings — font, colour, shadow, hiding rules —
+All six have the shared settings — font, colour, shadow, hiding rules —
 described once in [Widgets](widgets.md). This page covers only what is specific
-to these five.
+to these six.
 
 ## Image
 
@@ -4988,6 +4989,44 @@ The same Status card can also live inside the
 whole list of them and each appears as its event starts. The fields are
 identical; the difference is only whether it is its own tile or a card in a
 stack.
+
+## Web page
+
+Another web page inside a tile: a Google Calendar with its own colours, a Home
+Assistant dashboard, a status page. The page is loaded in an iframe straight
+from the display's browser.
+
+### Setting it up
+
+1. Add a **Web page** (`Webseite`) widget.
+2. Paste the page's address into **Address** (`Adresse`). A whole embed snippet
+   — `<iframe src="…" …></iframe>`, as Google Calendar hands out under
+   *Settings → Integrate calendar → Embed code* — works too; it is cut down to
+   its address as you paste.
+3. Use **Zoom** to fit it: below 100 % shows more of the page in the tile, above
+   100 % makes everything bigger.
+
+### Options
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `url` | — | The page. Only `http://` and `https://` addresses are loaded. |
+| `zoom` | 100 % | 25–200 % in the editor (up to 300 % via the API). The page is laid out at the tile size divided by the zoom, then scaled to fit. |
+| `refreshMinutes` | never | Reload every 5, 15, 30, 60 or 360 minutes, for pages that do not update themselves. |
+| `darkMode` | off | Inverts the page so a white page matches a dark display. Hues stay recognisable (blue stays blue); photos look odd. |
+| `interactive` | off | Off, taps never reach the page, so nobody navigates away on a wall screen. On, the page can be scrolled and clicked. |
+| `hideGoogleFooter` | off | Only offered for Google Calendar embed links. Crops the "+ Google Calendar" link and logo strip off the bottom of the calendar. |
+
+**Many sites refuse to be embedded and the tile stays blank** — Google Search,
+most news sites, most pages behind a login. That is the site's choice (the
+`X-Frame-Options` or `frame-ancestors` header) and the display cannot override
+it. Pages built to be embedded, like a Google Calendar embed, work.
+
+**A private Google Calendar only shows to a browser signed in to a Google account
+that can see it.** On a kiosk that means signing the display's browser in to
+Google once, or making the calendar public. The embed then shows each
+calendar's colour, set with a `color=` parameter per calendar in the embed
+address.
 
 ---
 
@@ -8613,7 +8652,7 @@ actions:
 
 # Custom modules
 
-Magic Frame ships with 20 kinds of widget, listed in [Widgets](widgets.md). A
+Magic Frame ships with 21 kinds of widget, listed in [Widgets](widgets.md). A
 **custom module** is a kind that somebody else wrote: a small
 JavaScript file you upload, which then appears in the editor alongside the
 built-in widgets and draws whatever it likes on your screens.
@@ -8665,7 +8704,7 @@ checks below.
 
 1. Go to **Views** and open the view you want it on.
 2. In the **Add widget** palette down the left, scroll to the bottom. Uploaded
-   modules sit under a **Custom** heading below the 20 built-in ones, each with
+   modules sit under a **Custom** heading below the 21 built-in ones, each with
    its emoji.
 3. Click it. The widget lands on the grid and its inspector opens.
 4. The **Content** (`Inhalt`) tab shows the settings the module's author defined

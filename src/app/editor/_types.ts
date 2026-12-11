@@ -357,6 +357,7 @@ export const WIDGET_DEFAULT_LABEL: Record<string, string> = {
   "StatusWidget.tsx": "Status",
   "TextWidget.tsx": "Text",
   "SchoolRotationWidget.tsx": "Schulrotation",
+  "WebPageWidget.tsx": "Webseite",
 };
 
 // Every German default string we have ever auto-assigned (the current types

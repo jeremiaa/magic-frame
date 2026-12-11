@@ -21,6 +21,7 @@ import TextWidget from "./TextWidget";
 import StatusWidget from "./StatusWidget";
 import EnvironmentWidget from "./EnvironmentWidget";
 import SchoolRotationWidget from "./SchoolRotationWidget";
+import WebPageWidget from "./WebPageWidget";
 import { CustomWidget } from "@/lib/modules/runtime";
 
 // Die EINE Render-Map "type → Widget-Komponente". Genutzt vom Live-View
@@ -76,6 +77,7 @@ export function renderWidget(type: string, config: any, opts: RenderWidgetOpts =
   if (type === "HomeAssistantWidget.tsx") return <HomeAssistantWidget config={config} onVisibilityChange={onVisibilityChange} />;
   if (type === "HANotificationWidget.tsx") return <HANotificationWidget config={config} dashboardId={dashboardId} onVisibilityChange={onVisibilityChange} />;
   if (type === "SchoolRotationWidget.tsx") return <SchoolRotationWidget config={config} />;
+  if (type === "WebPageWidget.tsx") return <WebPageWidget config={config} />;
   // Custom-Module: type beginnt mit "custom:". Werden zur Laufzeit via
   // <script>-Tag-Injection geladen und rendern via window.MagicFrame-Bridge.
   if (typeof type === "string" && type.startsWith("custom:")) {

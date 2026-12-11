@@ -678,7 +678,8 @@ export default function DashboardView({ params }: { params: Promise<{ id: string
              // das Seitenverhältnis nicht exakt zur Kachel passt) und zeigt
              // Lade-/Fehlerzustände auf leerer Fläche — da war der Hintergrund
              // sehr wohl sichtbar. #39 hatte sie zu Unrecht mitgenommen.
-             const fillsOwnTile = w.type === 'ImageWidget.tsx';
+             // An embedded web page brings its own background, so it fills the tile too.
+             const fillsOwnTile = w.type === 'ImageWidget.tsx' || w.type === 'WebPageWidget.tsx';
              // …aber ohne Innen-Padding: das Kamerabild soll die Karte
              // ausfüllen, nicht in einem dicken Rahmen sitzen.
              const noInnerPadding = w.type === 'CameraWidget.tsx';

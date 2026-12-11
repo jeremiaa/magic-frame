@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, ExternalLink, Trash2, ArrowRight, Monitor, Smartphone, Pencil, Copy, Clock as ClockIcon, CloudSun, Calendar as CalendarIcon, Zap, Bell, Power, Timer as TimerIcon, MessageSquare, ShoppingCart, ClipboardList, Image as ImageIcon, Gauge, Video, Music, Rss, QrCode, Activity, Leaf, Type as TypeIcon, GraduationCap } from "lucide-react";
+import { Plus, ExternalLink, Trash2, ArrowRight, Monitor, Smartphone, Pencil, Copy, Clock as ClockIcon, CloudSun, Calendar as CalendarIcon, Zap, Bell, Power, Timer as TimerIcon, MessageSquare, ShoppingCart, ClipboardList, Image as ImageIcon, Gauge, Video, Music, Rss, QrCode, Activity, Leaf, Type as TypeIcon, GraduationCap, Globe } from "lucide-react";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { viewUrl } from "@/lib/base-path";
 
@@ -94,6 +94,7 @@ const WIDGET_META: Record<string, { color: string; Icon: any }> = {
   "StatusWidget.tsx":          { color: "rgba(14,165,233,0.55)",  Icon: Activity },       // sky
   "TextWidget.tsx":            { color: "rgba(14,165,233,0.55)",  Icon: TypeIcon },       // sky
   "SchoolRotationWidget.tsx":  { color: "rgba(59,130,246,0.55)",  Icon: GraduationCap }, // blue
+  "WebPageWidget.tsx":         { color: "rgba(100,116,139,0.55)", Icon: Globe },         // slate
 };
 
 // Konstanten aus dem Editor-Canvas: 24 Spalten; für Höhe nehmen wir max-y + h

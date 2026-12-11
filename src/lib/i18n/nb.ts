@@ -2342,4 +2342,22 @@ export const NB: Record<string, string> = {
   "Der Tunnel läuft über Cloudflare; mit dem Start gelten deren Nutzungsbedingungen.":
     "Tunnelen går via Cloudflare; ved oppstart gjelder deres bruksvilkår.",
   "Was genau von außen erreichbar ist": "Hva som egentlig er tilgjengelig utenfra",
+  // ── Web page widget ──
+  "Webseite": "Nettside",
+  "Nur http- und https-Adressen sind erlaubt.": "Bare http- og https-adresser er tillatt.",
+  "Adresse in den Einstellungen eintragen.": "Skriv inn en adresse i innstillingene.",
+  "https://… oder ein <iframe>-Einbettungscode": "https://… eller en <iframe>-innbyggingskode",
+  "Ein eingefügter <iframe>-Code wird auf seine Adresse gekürzt. Viele Seiten verbieten die Einbettung und bleiben leer (z. B. Google-Suche, die meisten Nachrichtenseiten). Gedacht für Seiten, die sich einbetten lassen, etwa einen Google-Kalender.": "En innlimt <iframe>-kode kortes ned til adressen. Mange nettsteder tillater ikke innbygging og forblir tomme (f.eks. Google-søk, de fleste nyhetssider). Ment for sider som kan bygges inn, som en Google-kalender.",
+  "Zoom": "Zoom",
+  "Unter 100 % passt mehr von der Seite in die Kachel, über 100 % wird alles größer.": "Under 100 % får mer av siden plass i flisen, over 100 % blir alt større.",
+  "Neu laden alle": "Last inn på nytt hver",
+  "Nie": "Aldri",
+  "Minuten": "minutter",
+  "Für Seiten, die sich nicht selbst aktualisieren.": "For sider som ikke oppdaterer seg selv.",
+  "Dunkel darstellen": "Vis mørkt",
+  "Kehrt helle Seiten um, damit sie zum dunklen Display passen. Farben bleiben erkennbar, Fotos wirken verfremdet.": "Inverterer lyse sider så de passer til en mørk skjerm. Fargene er fortsatt gjenkjennelige, bilder ser rare ut.",
+  "Antippen erlauben": "Tillat trykk",
+  "Google-Fußzeile ausblenden": "Skjul Google-bunntekst",
+  "Blendet „+ Google Kalender“ und das Google-Logo unter dem Kalender aus.": "Skjuler «+ Google Kalender» og Google-logoen under kalenderen.",
+  "Aus: Berührungen gehen nicht an die Seite, niemand verirrt sich beim Antippen auf eine andere Seite.": "Av: berøringer når ikke siden, så ingen havner på en annen side ved å trykke.",
 };
