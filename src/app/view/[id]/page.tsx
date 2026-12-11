@@ -395,7 +395,10 @@ export default function DashboardView({ params }: { params: Promise<{ id: string
           if (edgeToEdge) {
              // Randlos: volle Höhe minus 23 Kachelabstände.
              const availableH = window.innerHeight - tileGap * 23;
-             return Math.max(10, Math.floor(availableH / 24));
+             // No flooring here: a rounded-down row height leaves up to 23px
+             // of empty strip below the last row on an edge-to-edge display.
+             // The grid rounds each tile's position and size on its own.
+             return Math.max(10, availableH / 24);
           }
           // Bottom offset is 65px. Padding top is 32px (md:pt-8).
           // 23 vertical gaps of 16px = 368px.
