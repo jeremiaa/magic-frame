@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Globe } from "lucide-react";
 import { useT } from "@/lib/i18n/LocaleProvider";
 
@@ -28,6 +28,30 @@ export function safeWebUrl(raw: unknown): string | null {
   }
 }
 
+// Google Calendar's embed page ends in a footer strip ("+ Google Calendar" link
+// and logo). It can't be styled from outside, but it is always the bottom strip
+// of the frame, so it can be pushed out of the tile.
+export function isGoogleCalendarEmbed(url: string | null): boolean {
+  if (!url) return false;
+  try {
+    const u = new URL(url);
+    return u.hostname === "calendar.google.com" && u.pathname.startsWith("/calendar/embed");
+  } catch {
+    return false;
+  }
+}
+
+// Footer heights in CSS px, measured on the embed page (2026-12). Google drops
+// to a compact 28px footer when the frame is narrower than ~630px or shorter
+// than ~480px. A few px of the footer's blank top margin stay visible so the
+// month grid's bottom edge is not clipped.
+const GCAL_FOOTER = { full: 44, compact: 28, keep: 4, minW: 630, minH: 480 };
+
+function gcalFooterCrop(frameW: number, frameH: number): number {
+  const full = frameW >= GCAL_FOOTER.minW && frameH + GCAL_FOOTER.full >= GCAL_FOOTER.minH;
+  return (full ? GCAL_FOOTER.full : GCAL_FOOTER.compact) - GCAL_FOOTER.keep;
+}
+
 const clamp = (v: unknown, min: number, max: number, fallback: number) => {
   const n = typeof v === "number" ? v : Number(v);
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
@@ -40,6 +64,18 @@ export default function WebPageWidget({ config }: { config?: any }) {
   const refreshMinutes = clamp(config?.refreshMinutes, 0, 1440, 0);
   const interactive = config?.interactive === true;
   const darkMode = config?.darkMode === true;
+  const hideFooter = config?.hideGoogleFooter === true && isGoogleCalendarEmbed(url);
+
+  // Tile size, needed to pick the footer variant Google will render.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el || !hideFooter || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setBox({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [hideFooter]);
 
   // Changing the key remounts the iframe, which is the only reliable way to
   // reload a cross-origin page (its contentWindow is off limits).
@@ -64,8 +100,11 @@ export default function WebPageWidget({ config }: { config?: any }) {
   // Zoom renders the page in a larger (or smaller) virtual box and scales it
   // back to the tile, so a full month calendar fits a small tile and vice versa.
   const size = `${100 / zoom}%`;
+  // The frame is made taller than the tile by the footer height (in the
+  // frame's own, unscaled px); the tile's overflow clipping hides the rest.
+  const crop = hideFooter && box.w > 0 ? gcalFooterCrop(box.w / zoom, box.h / zoom) : 0;
   return (
-    <div className="w-full h-full overflow-hidden relative" style={{ borderRadius: "inherit" }}>
+    <div ref={boxRef} className="w-full h-full overflow-hidden relative" style={{ borderRadius: "inherit" }}>
       <iframe
         key={reloadKey}
         src={url}
@@ -77,7 +116,7 @@ export default function WebPageWidget({ config }: { config?: any }) {
         className="absolute top-0 left-0 border-0"
         style={{
           width: size,
-          height: size,
+          height: crop ? `calc(${size} + ${crop}px)` : size,
           transform: zoom === 1 ? undefined : `scale(${zoom})`,
           transformOrigin: "0 0",
           // Inverting and rotating hue turns a white page dark while keeping

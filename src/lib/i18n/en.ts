@@ -2401,5 +2401,7 @@ export const EN: Record<string, string> = {
   "Dunkel darstellen": "Show dark",
   "Kehrt helle Seiten um, damit sie zum dunklen Display passen. Farben bleiben erkennbar, Fotos wirken verfremdet.": "Inverts light pages so they match a dark display. Colours stay recognisable, photos look odd.",
   "Antippen erlauben": "Allow taps",
+  "Google-Fußzeile ausblenden": "Hide Google footer",
+  "Blendet „+ Google Kalender“ und das Google-Logo unter dem Kalender aus.": "Hides “+ Google Calendar” and the Google logo below the calendar.",
   "Aus: Berührungen gehen nicht an die Seite, niemand verirrt sich beim Antippen auf eine andere Seite.": "Off: touches don't reach the page, so nobody wanders off to another page by tapping.",
 };

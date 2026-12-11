@@ -460,6 +460,8 @@ const webPageConfig = baseConfig.extend({
   refreshMinutes: z.number().min(0).max(1440).optional(),
   interactive: z.boolean().optional(),
   darkMode: z.boolean().optional(),
+  // Only honoured for Google Calendar embed URLs.
+  hideGoogleFooter: z.boolean().optional(),
 }).passthrough();
 
 // Custom-Modul-Widget: type beginnt mit "custom:". Config ist beliebig

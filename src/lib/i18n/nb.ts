@@ -2357,5 +2357,7 @@ export const NB: Record<string, string> = {
   "Dunkel darstellen": "Vis mørkt",
   "Kehrt helle Seiten um, damit sie zum dunklen Display passen. Farben bleiben erkennbar, Fotos wirken verfremdet.": "Inverterer lyse sider så de passer til en mørk skjerm. Fargene er fortsatt gjenkjennelige, bilder ser rare ut.",
   "Antippen erlauben": "Tillat trykk",
+  "Google-Fußzeile ausblenden": "Skjul Google-bunntekst",
+  "Blendet „+ Google Kalender“ und das Google-Logo unter dem Kalender aus.": "Skjuler «+ Google Kalender» og Google-logoen under kalenderen.",
   "Aus: Berührungen gehen nicht an die Seite, niemand verirrt sich beim Antippen auf eine andere Seite.": "Av: berøringer når ikke siden, så ingen havner på en annen side ved å trykke.",
 };

@@ -3,7 +3,7 @@
 import React from "react";
 import type { WidgetLayoutItem } from "../_types";
 import { useT } from "@/lib/i18n/LocaleProvider";
-import { extractEmbedUrl, safeWebUrl } from "@/components/widgets/WebPageWidget";
+import { extractEmbedUrl, isGoogleCalendarEmbed, safeWebUrl } from "@/components/widgets/WebPageWidget";
 
 type Props = {
   widget: WidgetLayoutItem;
@@ -80,6 +80,15 @@ export default function WebPageInspector({ widget, updateConfig }: Props) {
       </div>
 
       <div className="space-y-3">
+        {isGoogleCalendarEmbed(safeWebUrl(url)) && (
+          <label className="flex items-start gap-2.5 cursor-pointer group">
+            <input type="checkbox" checked={cfg.hideGoogleFooter === true} onChange={(e) => set("hideGoogleFooter", e.target.checked)} className={CHECKBOX} />
+            <span>
+              <span className="text-sm text-[var(--mf-fg)]/80 group-hover:text-[var(--mf-fg)] block">{t("Google-Fußzeile ausblenden")}</span>
+              <span className="text-xs text-[var(--mf-fg)]/40 block mt-0.5">{t("Blendet „+ Google Kalender“ und das Google-Logo unter dem Kalender aus.")}</span>
+            </span>
+          </label>
+        )}
         <label className="flex items-start gap-2.5 cursor-pointer group">
           <input type="checkbox" checked={cfg.darkMode === true} onChange={(e) => set("darkMode", e.target.checked)} className={CHECKBOX} />
           <span>
