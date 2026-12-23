@@ -783,9 +783,16 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
 
   // Legende (#122): Farbe, Symbol und Name jedes Kalenders. Im Monat in derselben
   // gemessenen Größe wie die Wochentage, sonst nach der Schrift der Kachel.
+  const LEGEND_INSET = "calc(var(--mf-tile-radius, 1.5rem) * 0.6)";
   const legend = config?.showLegend === true && feeds.length > 0 && (
     <div className="shrink-0 flex flex-wrap items-center gap-x-[1.1em] gap-y-[0.3em] pt-[0.6em] leading-tight"
-         style={{ color: fgDim, fontSize: isMonth ? `${monthHeadPx}px` : "0.7em" }}>
+         style={{
+           color: fgDim,
+           fontSize: isMonth ? `${monthHeadPx}px` : "0.7em",
+           // Ohne eigene Fläche gibt es keinen Innenabstand: Dann säße die Legende
+           // in der runden Ecke der Kachel, und die schneidet das erste Symbol an.
+           ...(ownSurface ? {} : { paddingLeft: LEGEND_INSET, paddingRight: LEGEND_INSET, paddingBottom: "0.3rem" }),
+         }}>
       {feeds.map((f, i) => {
         const color = f.color || accentColor;
         return (
