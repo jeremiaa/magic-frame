@@ -3,6 +3,8 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BUNDLED_WALLPAPERS } from "@/lib/wallpaper-engine/bundled";
+import { generatedUrls, loadOneByOne } from "@/lib/wallpaper-engine/generated";
+import { playableImageUrls } from "@/lib/wallpaper-engine/image-urls";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 export interface WallpaperData {
@@ -45,6 +47,31 @@ const WALLPAPER_POS: Record<string, string> = {
   bottom: "object-bottom",
 };
 
+/** Die mitgelieferten Bilder aus public/wallpapers/, gemischt für Abwechslung. */
+function shuffledBundled(): WallpaperData[] {
+  const list = BUNDLED_WALLPAPERS.map((url, i) => ({ id: `bundled-${i}`, url }));
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+/** Lädt ein Bild in den Browser-Cache und sagt, ob es sich zeichnen lässt. */
+function loadsInBrowser(url: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = url;
+  });
+}
+
+function localDay(d: Date = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
 export default function WallpaperEngine({
   config,
   dashboardId = "1",
@@ -62,9 +89,8 @@ export default function WallpaperEngine({
   useEffect(() => {
     // Wait for a real config from the parent. Live-View starts with
     // wallpaperConfig=null and fetches the saved config async — during
-    // that ~200 ms window we used to fall through to the "unsplash"
-    // branch and render a fresh Pollinations request. On a reload that
-    // flashed a random / cached generic image before the actual wallpaper
+    // that ~200 ms window we used to fall through to the default source
+    // and flash a random generic image before the actual wallpaper
     // (Immich / WebDAV / bundled) took over. Black-on-mount is much
     // calmer, and the real wallpaper still appears as soon as it lands.
     if (!config) {
@@ -73,7 +99,10 @@ export default function WallpaperEngine({
       return;
     }
 
-    const source = config?.source || 'unsplash';
+    // Ohne gespeicherte Quelle: die mitgelieferten Bilder, wie bei einer neuen
+    // Ansicht. Früher galt hier der Bilderdienst im Internet, und wer nie eine
+    // Quelle gewählt hatte, saß vor dessen Limit (#142).
+    const source = config?.source || 'bundled';
     const query = config?.query || 'nature,dark';
 
     if (source === 'color') {
@@ -84,16 +113,13 @@ export default function WallpaperEngine({
     }
 
     if (source === 'url') {
-      setImages([{ id: 'fixed', url: query }]);
+      // Eine oder mehrere Adressen, in der eingetragenen Reihenfolge (#136).
+      // Die Adresse ist zugleich die Kennung: mit einer festen Kennung merkte
+      // die Überblendung nicht, dass jemand die Adresse geändert hatte.
+      setImages(playableImageUrls(config?.query).map((url) => ({ id: url, url })));
       setIsReady(true);
     } else if (source === 'bundled') {
-      // Mitgelieferte Bilder aus public/wallpapers/ — gemischt für Abwechslung.
-      const list = BUNDLED_WALLPAPERS.map((url, i) => ({ id: `bundled-${i}`, url }));
-      for (let i = list.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [list[i], list[j]] = [list[j], list[i]];
-      }
-      setImages(list);
+      setImages(shuffledBundled());
       setIsReady(true);
     } else if (source === 'webdav') {
       fetch(`/api/wallpaper/webdav/playlist?dashboardId=${dashboardId}&lang=${locale}&t=${Date.now()}`)
@@ -152,13 +178,31 @@ export default function WallpaperEngine({
            setIsReady(true);
         });
     } else {
-      const generated = Array.from({ length: 20 }).map((_, i) => ({
-        id: `unsplash-${i}-${Date.now()}`,
-        url: `https://image.pollinations.ai/prompt/${encodeURIComponent(query + ' cinematic 4k high resolution realistic photography')}?width=3840&height=2160&seed=${i + Math.floor(Math.random() * 9999999)}&nologo=true`,
-        metadata: config?.showMetadata ? { locationName: `${t("Thema")}: ${query}` } : undefined
+      // `unsplash`: erzeugte Bilder zu einem Thema, siehe generated.ts.
+      const urls = generatedUrls(query, localDay());
+      // Einmal angelegt und danach nur noch ein längerer Ausschnitt davon: Neue
+      // Objekte für dasselbe Bild würden eine laufende Überblendung abbrechen.
+      const pictures: WallpaperData[] = urls.map((url) => ({
+        id: url,
+        url,
+        metadata: config?.showMetadata ? { locationName: `${t("Thema")}: ${query}` } : undefined,
       }));
-      setImages(generated);
-      setIsReady(true);
+      // Meist liegt das erste Bild schon bereit und ist sofort da. Gibt der Dienst
+      // gerade nichts heraus, laufen solange die mitgelieferten Bilder statt
+      // einer schwarzen Fläche.
+      const standIn = setTimeout(() => {
+        setImages(shuffledBundled());
+        setIsReady(true);
+      }, 2500);
+      const stop = loadOneByOne(urls, loadsInBrowser, (count) => {
+        clearTimeout(standIn);
+        setImages(pictures.slice(0, count));
+        setIsReady(true);
+      });
+      return () => {
+        clearTimeout(standIn);
+        stop();
+      };
     }
   }, [config, locale]);
 
@@ -187,6 +231,7 @@ export default function WallpaperEngine({
     showLocation: config?.metaShowLocation !== false,
     showCamera: config?.metaShowCamera !== false,
     align: config?.metaPosition === "left" ? "left" : "right",
+    bgOpacity: config?.metaBgOpacity ?? 40,
     cameraLabel: t("Aufgenommen mit"),
     style: {
       fontFamily: `${config?.metaFontFamily || "Inter"}, sans-serif`,
@@ -222,13 +267,25 @@ export default function WallpaperEngine({
   // startet. Sonst käme das nächste automatische Bild zum alten Takt — unter
   // Umständen Sekunden nach dem manuellen, während der Ring (am Bild
   // festgemacht) schon wieder die volle Zeit anzeigt.
+  //
+  // Nicht drin steht die Anzahl der Bilder: Bei den erzeugten Bildern wächst die
+  // Liste alle 50 Sekunden um eins. Finge das Intervall jedes Mal von vorn an,
+  // bliebe bei 60 Sekunden Takt das erste Bild eine Viertelstunde stehen.
+  const hasSeveral = images.length > 1;
+  const countRef = useRef(images.length);
+  countRef.current = images.length;
   useEffect(() => {
-    if (!isReady || images.length <= 1 || splitMode !== "off") return;
+    if (!isReady || !hasSeveral || splitMode !== "off") return;
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % images.length);
+      setCurrentIndex((prev) => (prev + 1) % Math.max(1, countRef.current));
     }, intervalMs);
     return () => clearInterval(interval);
-  }, [isReady, images.length, intervalMs, splitMode, advanceSignal]);
+  }, [isReady, hasSeveral, intervalMs, splitMode, advanceSignal]);
+  // Und sie darf kürzer werden: Der Index fängt dann von vorn an, statt später
+  // mitten im Takt auf ein Bild zu springen, das es inzwischen wieder gibt.
+  useEffect(() => {
+    setCurrentIndex((prev) => (prev >= images.length ? 0 : prev));
+  }, [images.length]);
 
   const advanceRef = useRef(advanceSignal);
   useEffect(() => {
@@ -335,7 +392,10 @@ export default function WallpaperEngine({
 
   if (images.length === 0) return <div className="absolute inset-0 bg-black z-0 overflow-hidden">{artworkLayer}</div>;
 
-  const currentImage = images[currentIndex];
+  // Wird die Liste kürzer (andere Quelle, erstes erzeugtes Bild statt der
+  // mitgelieferten), zeigt der Index für einen Durchlauf ins Leere. Ohne das
+  // `?? images[0]` stürzte die Überblendung daran ab und mit ihr die Ansicht.
+  const currentImage = images[currentIndex] ?? images[0];
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-black z-0">
@@ -358,6 +418,7 @@ export default function WallpaperEngine({
           durationMs={transitionMs}
           intervalMs={intervalMs}
           advanceSignal={advanceSignal}
+          showRing={config?.showTimer !== false}
         />
       ) : transition === "kenburns" ? (
         <KenBurnsSlot
@@ -423,7 +484,8 @@ export default function WallpaperEngine({
          // justify-between (links/rechts) stabil bleibt.
          // Im Split-Modus hängt die Bildinfo an jeder Kachel (siehe <Tile>),
          // weil eine gemeinsame Leiste nicht sagen könnte, zu welchem der
-         // Bilder Datum und Ort gehören (#44).
+         // Bilder Datum und Ort gehören (#44). Den Ring zeichnet dort
+         // <SplitSlideshow>, in derselben Ecke (#114).
          if (splitMode !== "off") return null;
          const showRing =
             images.length > 1 && intervalMs > 0 && config?.showTimer !== false;
@@ -434,8 +496,8 @@ export default function WallpaperEngine({
          const metaLeft = metaOptions.align === "left";
          return (
             <div
-               className={`absolute bottom-0 inset-x-0 z-10 flex flex-row items-center justify-between px-6 py-3 ${(config?.metaBgOpacity ?? 40) > 0 ? "backdrop-blur-md border-t border-white/5" : ""}`}
-               style={{ backgroundColor: `rgba(0,0,0,${(config?.metaBgOpacity ?? 40) / 100})` }}
+               className={`absolute bottom-0 inset-x-0 z-10 flex flex-row items-center justify-between px-6 py-3 ${metaOptions.bgOpacity > 0 ? META_BAR : ""}`}
+               style={{ backgroundColor: `rgba(0,0,0,${metaOptions.bgOpacity / 100})` }}
             >
               <div className="flex items-center order-1">
                  {metaLeft
@@ -671,6 +733,8 @@ function buildFrames(images: WallpaperData[], mode: SplitMode): Frame[] {
 // als kleine Beschriftung an jeder Kachel im geteilten Modus (#44).
 type MetaOptions = {
   show: boolean;
+  /** Deckkraft des Balkens in Prozent, 0 = ohne Balken. */
+  bgOpacity: number;
   showDate: boolean;
   showLocation: boolean;
   showCamera: boolean;
@@ -678,6 +742,11 @@ type MetaOptions = {
   cameraLabel: string;
   style: React.CSSProperties;
 };
+
+/** Der Balken hinter der Bildinfo, im Einzelbild und an jeder Kachel derselbe. */
+const META_BAR = "backdrop-blur-md border-t border-white/5";
+/** Innenabstand der Bildinfo an der Kachel. Der Ring übernimmt ihn, damit beide auf einer Höhe sitzen. */
+const TILE_META_PAD = "px-4 py-2";
 
 function hasMetadata(image: WallpaperData | undefined): boolean {
   return !!image?.metadata && Object.keys(image.metadata).length > 0;
@@ -687,10 +756,13 @@ function MetaLines({
   image,
   opts,
   compact = false,
+  ringSpace = false,
 }: {
   image: WallpaperData;
   opts: MetaOptions;
   compact?: boolean;
+  /** Gegenüber der Schrift Platz lassen, dort liegt der Ring. */
+  ringSpace?: boolean;
 }) {
   const m = image.metadata;
   if (!m) return null;
@@ -702,12 +774,15 @@ function MetaLines({
 
   const alignClass = opts.align === "left" ? "items-start text-left" : "items-end text-right";
   // An der Kachel wird eine Zeile daraus: mehrzeilig frisst zu viel Bild, und
-  // die Beschriftung soll das Foto begleiten, nicht überdecken.
+  // die Beschriftung soll das Foto begleiten, nicht überdecken. Der Balken
+  // dahinter folgt derselben Einstellung wie im Einzelbild (#114). Vorher lag
+  // hier ein fester Verlauf, den kein Regler erreichte.
   if (compact) {
+    const left = opts.align === "left";
     return (
       <div
-        className={`absolute bottom-0 inset-x-0 px-2.5 py-1.5 flex ${opts.align === "left" ? "justify-start" : "justify-end"} pointer-events-none`}
-        style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55), transparent)" }}
+        className={`absolute bottom-0 inset-x-0 flex pointer-events-none ${TILE_META_PAD} ${left ? "justify-start" : "justify-end"} ${ringSpace ? (left ? "!pr-11" : "!pl-11") : ""} ${opts.bgOpacity > 0 ? META_BAR : ""}`}
+        style={{ backgroundColor: `rgba(0,0,0,${opts.bgOpacity / 100})` }}
       >
         <span className="uppercase tracking-[0.12em] truncate" style={opts.style}>
           {lines.join(" · ")}
@@ -733,14 +808,16 @@ function Tile({
   blurFill,
   className,
   meta,
+  ringSpace,
 }: {
   im: WallpaperData;
   fitClass: string;
   blurFill: boolean;
   className: string;
   meta?: MetaOptions;
+  ringSpace?: boolean;
 }) {
-  const caption = meta?.show && hasMetadata(im) ? <MetaLines image={im} opts={meta} compact /> : null;
+  const caption = meta?.show && hasMetadata(im) ? <MetaLines image={im} opts={meta} compact ringSpace={ringSpace} /> : null;
 
   // Ohne weichen Hintergrund UND ohne Beschriftung bleibt es das nackte <img>
   // wie bisher — kein zusätzliches Element im Split-Raster.
@@ -769,17 +846,19 @@ function FrameView({
   fitClass,
   blurFill,
   meta,
+  ringSpace,
 }: {
   frame: Frame;
   fitClass: string;
   blurFill: boolean;
   meta?: MetaOptions;
+  ringSpace?: boolean;
 }) {
   const imgs = frame.images;
   if (imgs.length <= 1) {
     // Einzelbild → respektiert den globalen fit-/Position-Modus.
     if (!imgs[0]) return null;
-    return <Tile im={imgs[0]} fitClass={fitClass} blurFill={blurFill} meta={meta} className="absolute inset-0 w-full h-full" />;
+    return <Tile im={imgs[0]} fitClass={fitClass} blurFill={blurFill} meta={meta} ringSpace={ringSpace} className="absolute inset-0 w-full h-full" />;
   }
   // 2 → nebeneinander; 3–4 → 2×2-Raster. Die Zellen respektieren den globalen
   // fit (Füllen=cover füllt die Zelle, Einpassen=contain zeigt das ganze Bild —
@@ -790,7 +869,7 @@ function FrameView({
     return (
       <div className="absolute inset-0 flex gap-[3px]">
         {imgs.map((im) => (
-          <Tile key={im.id} im={im} fitClass={fitClass} blurFill={blurFill} meta={meta} className="w-1/2 h-full" />
+          <Tile key={im.id} im={im} fitClass={fitClass} blurFill={blurFill} meta={meta} ringSpace={ringSpace} className="w-1/2 h-full" />
         ))}
       </div>
     );
@@ -798,7 +877,7 @@ function FrameView({
   return (
     <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 gap-[3px]">
       {imgs.map((im) => (
-        <Tile key={im.id} im={im} fitClass={fitClass} blurFill={blurFill} meta={meta} className="w-full h-full" />
+        <Tile key={im.id} im={im} fitClass={fitClass} blurFill={blurFill} meta={meta} ringSpace={ringSpace} className="w-full h-full" />
       ))}
     </div>
   );
@@ -813,6 +892,7 @@ function SplitSlideshow({
   durationMs,
   intervalMs,
   advanceSignal = 0,
+  showRing = false,
 }: {
   images: WallpaperData[];
   mode: SplitMode;
@@ -823,6 +903,8 @@ function SplitSlideshow({
   intervalMs: number;
   /** Zählt hoch, wenn von aussen weitergeschaltet wird — wie im Einzelbild-Pfad. */
   advanceSignal?: number;
+  /** Ladekreis bis zum nächsten Wechsel. Einer für alle Kacheln: sie wechseln gemeinsam. */
+  showRing?: boolean;
 }) {
   const frames = useMemo(() => buildFrames(images, mode), [images, mode]);
   const [idx, setIdx] = useState(0);
@@ -841,11 +923,19 @@ function SplitSlideshow({
     }
   }, [frames, slotA, slotB]);
 
+  // Wie im Einzelbild-Pfad: die Liste darf wachsen, ohne den Takt anzuhalten,
+  // und schrumpfen, ohne dass der Index ins Leere zeigt.
+  const hasSeveral = frames.length > 1;
+  const countRef = useRef(frames.length);
+  countRef.current = frames.length;
   useEffect(() => {
-    if (frames.length <= 1) return;
-    const t = setInterval(() => setIdx((p) => (p + 1) % frames.length), intervalMs);
+    if (!hasSeveral) return;
+    const t = setInterval(() => setIdx((p) => (p + 1) % Math.max(1, countRef.current)), intervalMs);
     return () => clearInterval(t);
-  }, [frames.length, intervalMs, advanceSignal]);
+  }, [hasSeveral, intervalMs, advanceSignal]);
+  useEffect(() => {
+    setIdx((p) => (p >= frames.length ? 0 : p));
+  }, [frames.length]);
 
   // Weiterschalten von aussen: nächster Frame, und über die Abhängigkeit oben
   // startet das Intervall neu. Ohne das tat /api/devices/next-wallpaper in der
@@ -864,16 +954,18 @@ function SplitSlideshow({
     if (!frame || frame.key === prevKey.current) return;
     prevKey.current = frame.key;
     let cancelled = false;
+    let shown = false;
 
     const swap = () => {
       if (cancelled) return;
-      if (active === "A") {
-        setSlotB(frame);
-        requestAnimationFrame(() => requestAnimationFrame(() => { if (!cancelled) setActive("B"); }));
-      } else {
-        setSlotA(frame);
-        requestAnimationFrame(() => requestAnimationFrame(() => { if (!cancelled) setActive("A"); }));
-      }
+      const next = active === "A" ? "B" : "A";
+      if (next === "B") setSlotB(frame);
+      else setSlotA(frame);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (cancelled) return;
+        shown = true;
+        setActive(next);
+      }));
     };
 
     // Erst überblenden, wenn alle Frame-Bilder dekodiert sind (sonst Hartschnitt
@@ -892,12 +984,18 @@ function SplitSlideshow({
 
     return () => {
       cancelled = true;
+      // Wächst die Liste mitten in der Überblendung, bricht sie hier ab. Der
+      // nächste Durchlauf muss sie dann noch einmal beginnen dürfen.
+      if (!shown) prevKey.current = null;
       clearTimeout(failsafe);
       for (const l of loaders) { l.onload = null; l.onerror = null; l.src = ""; }
     };
   }, [idx, frames, active]);
 
   if (!slotA && !slotB) return null;
+
+  const ringVisible = showRing && hasSeveral && intervalMs > 0;
+  const ringLeft = meta?.align !== "left"; // gegenüber der Schrift, wie im Einzelbild
 
   const slotStyle = (slotName: "A" | "B"): React.CSSProperties => ({
     opacity: active === slotName ? 1 : 0,
@@ -912,60 +1010,67 @@ function SplitSlideshow({
   return (
     <>
       <div className="absolute inset-0" style={slotStyle("A")}>
-        {slotA && <FrameView frame={slotA} fitClass={fitClass} blurFill={blurFill} meta={meta} />}
+        {slotA && <FrameView frame={slotA} fitClass={fitClass} blurFill={blurFill} meta={meta} ringSpace={ringVisible} />}
       </div>
       <div className="absolute inset-0" style={slotStyle("B")}>
-        {slotB && <FrameView frame={slotB} fitClass={fitClass} blurFill={blurFill} meta={meta} />}
+        {slotB && <FrameView frame={slotB} fitClass={fitClass} blurFill={blurFill} meta={meta} ringSpace={ringVisible} />}
       </div>
+      {ringVisible && (
+        <div
+          className={`absolute bottom-0 z-10 flex items-center pointer-events-none ${TILE_META_PAD} ${ringLeft ? "left-0" : "right-0"}`}
+          style={{ fontSize: meta?.style.fontSize }}
+        >
+          {/* Leere Zeile in der Schriftgröße der Bildinfo: hält den Ring auf ihrer Höhe. */}
+          <span className="w-0 overflow-hidden" aria-hidden="true">&nbsp;</span>
+          <ProgressRing key={idx} durationMs={intervalMs} />
+        </div>
+      )}
     </>
   );
 }
 
 /**
- * Der Fortschrittsring des Wallpapers — und die teuerste Zeile der ganzen App.
+ * Der Fortschrittsring des Wallpapers.
  *
- * GEMESSEN (Chromium 1280x800, Ansicht mit 4 Widgets, CPU des Browser-
- * Prozessbaums ueber je 12 s):
+ * Er rückt mit einem Zeitgeber in kleinen Schritten weiter, NICHT mit einer
+ * CSS-Transition. `stroke-dashoffset` lässt sich nicht auf die Grafikkarte
+ * auslagern: Eine laufende Transition hält den Browser die ganze Intervall-Dauer
+ * im Animationsmodus, und er zeichnet durchgehend Bilder. Auch `steps(9)` half
+ * nicht, denn es zählt, dass überhaupt eine Animation läuft. Zwischen zwei
+ * Schritten des Zeitgebers ist dagegen Ruhe.
  *
- *   leere Seite ............................  2,2 %
- *   Ansicht mit Ring (dieser Stand) ........ 37,6 %
- *   Ansicht, nur den Ring gestoppt .........  2,2 %
+ * GEMESSEN (Chromium 1280x800, vier Kacheln mit Blur, Intervall 45 s, CPU des
+ * ganzen Browsers in Prozent eines Kerns):
  *
- * `stroke-dashoffset` laesst sich nicht auf die Grafikkarte auslagern. Eine
- * laufende Transition darauf haelt den Browser die gesamte Intervall-Dauer im
- * Animationsmodus; er zeichnet durchgehend Bilder.
+ *   ohne Ring ......................... 0,4 bis 0,8 %
+ *   CSS-Transition (bis 1.5.16) ....... 20,2 %
+ *   Zeitgeber mit 120 Schritten ....... 1,5 %
  *
- * DREI DINGE, DIE MAN HIER WISSEN MUSS, BEVOR MAN ES "OPTIMIERT":
- *
- *  1. Gröber stufen bringt NICHTS. Gemessen kosten `steps(9)` und `steps(45)`
- *     beide ~8,8 %. Es zaehlt nicht, wie oft sich der Ring aendert, sondern
- *     dass ueberhaupt etwas laeuft.
- *  2. Der Blur der Kacheln ist NICHT die Ursache — alle 7 backdrop-filter
- *     abzuschalten aenderte gar nichts (41,4 %, also eher schlechter).
- *  3. Das hier ist der ZWEITE Anlauf. Vor dem ersten Release war der Ring ein
- *     `motion.circle` von Framer Motion und trieb eine rAF-Schleife in JS
- *     (Commit 9aac8d7). Die Umstellung auf diese CSS-Transition hat die Last
- *     aus dem JavaScript in den Compositor VERSCHOBEN, nicht beseitigt —
- *     seitdem sieht der JS-Profiler 97,9 % Leerlauf und die CPU brennt
- *     trotzdem. Wer das nochmal anfasst: nachmessen, nicht profilen.
- *
- * Bewusst NICHT geaendert: der Ring bleibt stufenlos, weil er so aussehen
- * soll. Wem die CPU wichtiger ist, der schaltet ihn ab —
- * Wallpaper-Einstellungen -> "Ladekreis (Timer) anzeigen". Ausgeschaltet
- * gemessen: ~2,2 %, also Nullwert.
+ * Der Ring hat rund 35 px Umfang. 120 Schritte sind 0,3 px je Schritt, das sieht
+ * stufenlos aus. Wer das nochmal anfasst: nachmessen, nicht profilen. Der
+ * JS-Profiler zeigte bei der Transition 97,9 % Leerlauf.
  */
+const RING_STEPS = 120;
+
 function ProgressRing({ durationMs }: { durationMs: number }) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    const t = requestAnimationFrame(() => setReady(true));
-    return () => cancelAnimationFrame(t);
-  }, []);
+  const arc = useRef<SVGCircleElement>(null);
   const circumference = 2 * Math.PI * 40;
+  useEffect(() => {
+    const startedAt = performance.now();
+    const draw = () => {
+      const done = Math.min(1, (performance.now() - startedAt) / durationMs);
+      if (arc.current) arc.current.style.strokeDashoffset = String(circumference * done);
+      if (done >= 1) clearInterval(timer);
+    };
+    const timer = setInterval(draw, Math.max(100, durationMs / RING_STEPS));
+    return () => clearInterval(timer);
+  }, [durationMs, circumference]);
   return (
     <div className="w-3.5 h-3.5 drop-shadow-md">
       <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
         <circle cx="50" cy="50" r="40" className="stroke-white/30" strokeWidth="16" fill="none" />
         <circle
+          ref={arc}
           cx="50"
           cy="50"
           r="40"
@@ -973,11 +1078,7 @@ function ProgressRing({ durationMs }: { durationMs: number }) {
           strokeWidth="16"
           fill="none"
           strokeLinecap="round"
-          style={{
-            strokeDasharray: circumference,
-            strokeDashoffset: ready ? circumference : 0,
-            transition: `stroke-dashoffset ${durationMs}ms linear`,
-          }}
+          style={{ strokeDasharray: circumference, strokeDashoffset: 0 }}
         />
       </svg>
     </div>

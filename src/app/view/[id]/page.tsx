@@ -437,12 +437,6 @@ export default function DashboardView({ params }: { params: Promise<{ id: string
      // edgeToEdge/tileGap kommen async mit den View-Settings — neu rechnen.
   }, [edgeToEdge, tileGap]);
 
-  // Dummy Wallpapers for initial view
-  const wallpapers = [
-    { id: "1", url: "https://images.unsplash.com/photo-1542281286-9e0a16bb7366?auto=format&fit=crop&w=1080&q=80", metadata: { cameraModel: "Sony A7III", locationName: "Yosemite" } },
-    { id: "2", url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1080&q=80", metadata: { cameraModel: "Leica M10", locationName: "Beach Sunset" } }
-  ];
-
   const objectsEqual = (o1: any, o2: any): boolean => {
     if (o1 === o2) return true;
     if (typeof o1 !== 'object' || o1 === null || typeof o2 !== 'object' || o2 === null) return false;

@@ -121,7 +121,7 @@ draw their own compact rows and only take a small text-size hint from it.
 | `color` | The widget's accent and text colour. Events from a feed with no colour of its own fall back to it. Default `#ffffff`. |
 | `calendarTimeFormat` | `auto`, `24h` or `12h`. `auto` follows the app language: English gives 12-hour with AM/PM, every other language 24-hour. Explicit choices win. |
 | `cardOpacity` | How solid the tiles or the panel are, 0–100 %. Default 40. |
-| `cardBlur` | Glass tiles only: how strongly the wallpaper behind a tile is blurred, 0–40 px. Default 12. `0` switches the blur off — see the note on the timer ring under [Wallpapers](wallpapers.md#it-is-also-the-most-expensive-thing-on-the-screen) before blaming the blur for CPU load. |
+| `cardBlur` | Glass tiles only: how strongly the wallpaper behind a tile is blurred, 0–40 px. Default 12. `0` switches the blur off. If a display runs hot, the blur is rarely the reason — see [Troubleshooting](troubleshooting.md#the-fan-spins-up-or-the-display-runs-hot). |
 | `cardTheme` | `auto`, `dark` or `light`. `auto` follows the view's own light/dark setting. `light` means a light surface with dark text. |
 | `hideWeekday` | Drop the weekday from the event line. |
 | `hideOnEmpty` | List view only: hide the whole widget when there is nothing coming up, instead of showing "No upcoming events". |

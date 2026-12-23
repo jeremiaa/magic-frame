@@ -270,7 +270,7 @@ export interface WidgetLayoutItem {
 }
 
 export interface WallpaperConfig {
-  source: string; // 'unsplash', 'url', 'webdav', 'immich', 'icloud'
+  source: string; // 'bundled', 'color', 'url', 'webdav', 'immich', 'icloud', 'unsplash' (erzeugte Bilder, siehe generated.ts)
   query: string; // keywords or image url
   icloudUrl?: string;
   intervalSec: number;

@@ -28,6 +28,7 @@ import WallpaperSettingsModal, { type ImmichAlbum, type ImmichPerson } from "../
 import DashboardSettingsModal from "../_components/DashboardSettingsModal";
 import InspectorPanel from "../_components/InspectorPanel";
 import { LocaleProvider, useT } from "@/lib/i18n/LocaleProvider";
+import { DEFAULT_WALLPAPER } from "@/lib/wallpaper-engine/bundled";
 
 export default function MobileEditor() {
   return (
@@ -44,12 +45,10 @@ function MobileEditorInner() {
   const [showAddWidget, setShowAddWidget] = useState(false);
   const [showBgSettings, setShowBgSettings] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
-  const [wallpaper, setWallpaper] = useState<WallpaperConfig>({
-    source: "unsplash",
-    query: "nature,landscape",
-    intervalSec: 60,
-    showMetadata: true,
-  });
+  // Derselbe Anfangswert wie im großen Editor. Hier stand der Bilderdienst aus
+  // dem Internet, und wer am Handy speicherte, bevor eine Ansicht einen
+  // Hintergrund hatte, bekam ihn untergeschoben (#142).
+  const [wallpaper, setWallpaper] = useState<WallpaperConfig>({ ...DEFAULT_WALLPAPER });
   const [settings, setSettings] = useState<any>({});
 
   const [webdavFolders, setWebdavFolders] = useState<any[]>([]);

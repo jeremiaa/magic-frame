@@ -5,7 +5,9 @@ import { X, FolderSync, RefreshCw, Music } from 'lucide-react';
 import type { WallpaperConfig } from '../_types';
 import { useT } from "@/lib/i18n/LocaleProvider";
 import HAEntityInput from './HAEntityInput';
+import ImageUrlField from './ImageUrlField';
 import { formatInterval, intervalStops, nearestStopIndex } from "@/lib/ui/intervalStops";
+import { playableImageUrls } from "@/lib/wallpaper-engine/image-urls";
 
 // Regler-Stufen, siehe intervalStops.ts — Mindestwert wie bisher.
 const WALLPAPER_STOPS = intervalStops(10);
@@ -116,8 +118,8 @@ export default function WallpaperSettingsModal({
                 >
                    <option value="bundled">{t("Mitgelieferte Bilder (Standard)")}</option>
                    <option value="color">{t("Vollfarbe (einfarbiger Hintergrund)")}</option>
-                   <option value="unsplash">{t("Unsplash (Dynamisch via Suchbegriff)")}</option>
-                   <option value="url">{t("Feste Bild-URL")}</option>
+                   <option value="unsplash">{t("Erzeugte Bilder zu einem Thema (Pollinations)")}</option>
+                   <option value="url">{t("Eigene Bild-Adressen (URL)")}</option>
                    <option value="webdav">{t("Lokaler NAS Ordner (WebDAV)")}</option>
                    <option value="immich">{t("Immich API (Album)")}</option>
                    <option value="icloud">{t("Geteiltes iCloud-Album")}</option>
@@ -513,21 +515,28 @@ export default function WallpaperSettingsModal({
                       </div>
                    )}
                 </div>
-             ) : (
+             ) : wallpaper.source === 'unsplash' ? (
                 <div>
-                   <label className="text-sm font-medium text-[var(--mf-fg)]/80 block mb-2">
-                      {wallpaper.source === 'unsplash' ? t("Suchbegriffe (komma-getrennt)") : t("Bild-URL (https://...)")}
-                   </label>
+                   <label className="text-sm font-medium text-[var(--mf-fg)]/80 block mb-2">{t("Thema (Stichwörter, komma-getrennt)")}</label>
                    <input
                       type="text" value={wallpaper.query}
                       onChange={(e) => setWallpaper({ ...wallpaper, query: e.target.value })}
-                      placeholder={wallpaper.source === 'unsplash' ? 'nature, mountains, dark' : 'https://...'}
+                      placeholder="nature, mountains, dark"
                       className="w-full bg-[var(--mf-surface)] border border-[var(--mf-bdr)]/10 text-[var(--mf-fg)] rounded-xl p-4 outline-none focus:border-blue-500 transition-colors"
                    />
+                   <p className="text-xs text-[var(--mf-fg)]/50 mt-2 leading-relaxed">
+                      {t("Ein Dienst im Internet (image.pollinations.ai) erzeugt Bilder zu deinen Stichwörtern. Ohne Konto gibt er nur etwa jede Minute ein neues heraus, deshalb füllt sich die Diashow nach und nach. Solange noch keines da ist, laufen die mitgelieferten Bilder.")}
+                   </p>
                 </div>
+             ) : (
+                <ImageUrlField
+                   value={wallpaper.query ?? ""}
+                   onChange={(query) => setWallpaper((prev) => ({ ...prev, query }))}
+                />
              )}
 
-             {(wallpaper.source === 'bundled' || wallpaper.source === 'unsplash' || wallpaper.source === 'webdav' || wallpaper.source === 'immich' || wallpaper.source === 'icloud') && (
+             {(wallpaper.source === 'bundled' || wallpaper.source === 'unsplash' || wallpaper.source === 'webdav' || wallpaper.source === 'immich' || wallpaper.source === 'icloud' ||
+               (wallpaper.source === 'url' && playableImageUrls(wallpaper.query).length > 1)) && (
                 <div>
                    <label className="text-sm font-medium text-[var(--mf-fg)]/80 mb-2 flex justify-between">
                       <span>{t("Bildwechsel Intervall")}</span>
@@ -658,16 +667,6 @@ export default function WallpaperSettingsModal({
                    </div>
                    <span className="text-sm font-medium text-[var(--mf-fg)]/80 group-hover:text-[var(--mf-fg)] transition-colors">{t("Ladekreis (Timer) anzeigen")}</span>
                 </label>
-                {/* Der Ring laeuft stufenlos ueber die ganze Intervall-Dauer.
-                    Das haelt den Browser durchgehend am Zeichnen — gemessen
-                    rund ein Drittel eines Prozessorkerns, dauerhaft, auf einer
-                    ansonsten voellig ruhigen Ansicht. Aus gemessen: ~5 %.
-                    Deshalb steht der Hinweis hier und nicht im Kleingedruckten:
-                    auf einem Wandtablet oder Pi ist das der Unterschied
-                    zwischen handwarm und heiss. */}
-                <p className="text-[11px] text-[var(--mf-fg)]/40 -mt-1 ml-14 leading-relaxed">
-                   {t("Der Ring läuft stufenlos und hält den Browser dabei durchgehend am Zeichnen — auf einer sonst ruhigen Ansicht kostet das rund ein Drittel eines Prozessorkerns. Ausschalten spart das komplett. Auf Wandtablets, Pi-Displays und Fernsehern merkt man das an Wärme und Stromverbrauch.")}
-                </p>
 
                 {/* ── Artwork bei Musik (#50, Phase 2) ── */}
                 <div className="mt-2 pt-4 border-t border-[var(--mf-bdr)]/10">

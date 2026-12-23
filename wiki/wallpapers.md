@@ -31,11 +31,11 @@ Pick the source at the top of the **Quelle** tab.
 | --- | --- | --- |
 | `bundled` | Mitgelieferte Bilder (Standard) | 20 photographs that ship with Magic Frame, in `public/wallpapers/`. Nothing to set up, no network needed. Shuffled on every load, so a screen does not always start on the same picture. This is what a new view gets. |
 | `color` | Vollfarbe (einfarbiger Hintergrund) | One flat colour, no slideshow. Pick it with the colour swatch or type a hex value. Unset means `#0f172a`, a very dark blue. |
-| `url` | Feste Bild-URL | One fixed picture from a web address. It never changes. |
+| `url` | Eigene Bild-Adressen (URL) | Your own pictures from the web, one address per line. One address is a still picture, several are a slideshow. See [below](#your-own-image-addresses). |
 | `webdav` | Lokaler NAS Ordner (WebDAV) | A folder on your own NAS, over WebDAV. |
 | `immich` | Immich API (Album) | Your own [Immich](immich.md) photo library — an album, your favourites, your memories, or everyone tagged as a particular person. |
 | `icloud` | iCloud Shared Album | Photos from a public iCloud Shared Album link. The album owner must enable **Anyone with the Link** (or **Public Website** on older albums) in the album's Share settings. |
-| `unsplash` | Unsplash (Dynamisch via Suchbegriff) | Despite the name, this does not use Unsplash. It asks an image-generation service on the internet (`image.pollinations.ai`) for 20 pictures built from your search words. It is the one source that needs the internet and sends your search words off the machine. |
+| `unsplash` | Erzeugte Bilder zu einem Thema (Pollinations) | Pictures made from your keywords by a service on the internet. It is the one source that sends something you typed off the machine. See [below](#generated-pictures). |
 
 ### Immich
 
@@ -116,13 +116,42 @@ chosen folder is read; sub-folders are not searched.
 As with Immich, the pictures are passed through Magic Frame
 (`/api/wallpaper/webdav`), so the NAS password stays on the server.
 
+### Your own image addresses
+
+Choose **Eigene Bild-Adressen (URL)** (Your own image URLs) and put one address
+on each line. Each one has to start with `https://` or `http://` and lead to the
+picture itself, not to a page that shows it.
+
+- One address is a still picture. Several play as a slideshow, in the order you
+  typed them.
+- Under the field you see a small preview of every address. If one does not
+  load, it says so there, instead of leaving the screen black later.
+- Addresses pasted in one line, separated by commas, semicolons or spaces, work
+  too.
+
+The display loads these pictures itself, straight from the address. A picture
+the editor can show may still be out of reach for a tablet in another network,
+and a display opened over `https` refuses pictures from an `http://` address.
+
+### Generated pictures
+
+**Erzeugte Bilder zu einem Thema (Pollinations)** (Generated pictures by theme)
+sends your keywords to `image.pollinations.ai`, a free service that makes
+pictures from them. Until version 1.5.16 this entry was called "Unsplash", which
+it never was; the stored value is still `unsplash`, so older views keep working.
+
+The service gives each home about one new picture a minute. The slideshow
+therefore starts with one picture and fills up to 20 over the first quarter of
+an hour or so. All displays with the same keywords share one set, and every day
+brings a new one. While the service hands out nothing at all, the bundled
+pictures run instead.
+
 ### How often the picture changes
 
 **Bildwechsel Intervall** (Image change interval) sets how long each picture
 stays up: from 10 seconds to 24 hours, in round steps — seconds at the short
-end, hours at the long end. It appears for the bundled, WebDAV, Immich, iCloud
-Shared Album and generated sources, and not for a solid colour or a fixed URL, where there is
-nothing to change to.
+end, hours at the long end. It appears whenever there is more than one picture,
+so not for a solid colour or a single image address.
 
 To change the picture on a schedule of your own — every morning at seven, say
 — set a long interval and advance it from Home Assistant with
@@ -177,7 +206,7 @@ all the singles afterwards.
 **`auto` only works with Immich as the source.** The orientation of a photo
 comes from the playlist, and only the Immich route works it out (from the stored
 width and height, corrected for the EXIF rotation flag). For the bundled
-pictures, a WebDAV folder, a fixed URL or the generated source, no orientation is
+pictures, a WebDAV folder, your own addresses or the generated source, no orientation is
 known, everything counts as landscape, and `auto` behaves exactly like `Aus`.
 `grid2` and `grid4` work with any source, because they just take the pictures in
 order.
@@ -255,15 +284,16 @@ Where the three lines come from:
   shown as **raw coordinates** like `48.1372, 11.5756` — there is no lookup of
   the town name for NAS photos. Without EXIF, the file's modification date is
   used, which is when it landed on the NAS rather than when it was taken.
-- **From anywhere else** — the bundled pictures, a fixed URL, a solid colour —
+- **From anywhere else** — the bundled pictures, your own addresses, a solid colour —
   there is nothing to show, and the lines stay empty.
 
 Two things that surprise people:
 
 - **In split view, the info sits on each picture, not in one bar.** A single bar
   could not say which of the two photos the date belonged to. On a tile it
-  becomes one line — date, place and camera separated by dots — over a soft
-  gradient along the bottom of that tile.
+  becomes one line — date, place and camera separated by dots — on a strip along
+  the bottom of that tile. `metaBgOpacity` sets how dark that strip is, just as
+  it does for a single picture.
 - **The shadow slider does not reach the display.** *Schatten (Blur)* under the
   metadata options changes the preview in the editor, but the live view draws
   the text without a shadow. Use a solid text colour and the background strip
@@ -276,34 +306,13 @@ can see at a glance how long until the next one.
 
 **Ladekreis (Timer) anzeigen** (Show loading ring) on the **Anzeige** tab turns
 it off. It is on unless you switch it off, and it appears only when there is
-something to count: more than one picture, an interval above zero, and split
-view off.
+something to count: more than one picture and an interval above zero. In split
+view there is one ring for the whole screen, because all tiles change together.
 
-### It is also the most expensive thing on the screen
-
-The ring sweeps smoothly, and a smooth sweep means the browser draws a new
-frame the whole time the picture is on screen — for a 45-second interval, that
-is 45 seconds of continuous drawing, then again for the next picture, forever.
-
-Measured on a view with four widgets, in a real browser, as the share of one
-CPU core:
-
-| | CPU |
-| --- | --- |
-| Blank page, for comparison | 2 % |
-| The view, ring on | **37 %** |
-| The view, ring off | **2 %** |
-
-Everything else on that view — the frosted-glass tiles, the crossfade, the
-widgets — is inside the remaining 2 %. If a display feels warm, if a fan spins
-up when the dashboard is open and stops when you close the tab, or if you are
-running on a Raspberry Pi or a TV browser, this switch is the first thing to
-try. It is one toggle and it costs you nothing but the countdown.
-
-The ring stays smooth on purpose for everyone who leaves it on — it is
-supposed to look that way. Making it tick in steps does not help, and we
-measured that too: nine steps and forty-five steps cost the same, because the
-cost is in *something animating at all*, not in how often it changes.
+It costs next to nothing to leave on. Up to version 1.5.16 that was different:
+the ring kept the browser drawing around the clock, and on a wall tablet or a
+Raspberry Pi you could feel it as heat. If you switched it off for that reason,
+you can switch it back on.
 
 ## Darkening and blurring the whole thing
 

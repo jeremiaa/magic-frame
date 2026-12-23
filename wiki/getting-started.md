@@ -189,16 +189,17 @@ widget, so it always fills the whole screen behind the tiles.
 
 1. Click **Wallpaper** in the strip under the toolbar. The **Wallpaper engine**
    window opens on its **Source** (Quelle) tab.
-2. Open the **Provider** dropdown. You get six choices:
+2. Open the **Provider** dropdown. You get seven choices:
 
    | Provider | What it does |
    | --- | --- |
    | **Bundled images (default)** | The 20 photos that ship with Magic Frame. Nothing to set up — this is what a new view already uses. |
    | **Solid colour** | One colour, no slideshow. |
-   | **Unsplash (dynamic via search term)** | Photos fetched by search words. |
-   | **Fixed image URL** | One picture, from an address you type. |
+   | **Generated pictures by theme (Pollinations)** | Pictures made from your keywords by a service on the internet. |
+   | **Your own image URLs** | One picture or a slideshow, from addresses you type. |
    | **Local NAS folder (WebDAV)** | A folder on your NAS. |
    | **Immich API (album)** | Your own [Immich](immich.md) photo library — albums, favourites, memories or people. |
+   | **iCloud Shared Album** | Photos from a shared album with a public link. |
 
 3. For your first view, leave it on **Bundled images**. You already have a
    photo slideshow; swapping in your own photos is a separate job, and
