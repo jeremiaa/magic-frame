@@ -126,6 +126,8 @@ picture itself, not to a page that shows it.
   typed them.
 - Under the field you see a small preview of every address. If one does not
   load, it says so there, instead of leaving the screen black later.
+- If an address stops working later on, the slideshow skips it and tries it again
+  the next time round.
 - Addresses pasted in one line, separated by commas, semicolons or spaces, work
   too.
 

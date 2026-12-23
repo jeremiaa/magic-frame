@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BUNDLED_WALLPAPERS } from "@/lib/wallpaper-engine/bundled";
 import { generatedUrls, loadOneByOne } from "@/lib/wallpaper-engine/generated";
 import { playableImageUrls } from "@/lib/wallpaper-engine/image-urls";
@@ -274,13 +274,27 @@ export default function WallpaperEngine({
   const hasSeveral = images.length > 1;
   const countRef = useRef(images.length);
   countRef.current = images.length;
+  const brokenRef = useRef(new Set<string>());
   useEffect(() => {
     if (!isReady || !hasSeveral || splitMode !== "off") return;
     const interval = setInterval(() => {
+      brokenRef.current.clear(); // neuer Takt, neuer Versuch
       setCurrentIndex((prev) => (prev + 1) % Math.max(1, countRef.current));
     }, intervalMs);
     return () => clearInterval(interval);
   }, [isReady, hasSeveral, intervalMs, splitMode, advanceSignal]);
+
+  // Eine Adresse aus der eigenen Liste lädt nicht (#136): gleich die nächste,
+  // statt einen ganzen Takt lang Schwarz zu zeigen. Jede höchstens einmal je Takt,
+  // sonst liefe die Liste ohne Internet im Kreis.
+  const skipsBroken = config?.source === "url" && hasSeveral;
+  const skipBroken = useCallback((id: string) => {
+    const broken = brokenRef.current;
+    if (broken.has(id)) return;
+    broken.add(id);
+    if (broken.size < countRef.current) setCurrentIndex((prev) => (prev + 1) % countRef.current);
+  }, []);
+  const onBroken = skipsBroken ? skipBroken : undefined;
   // Und sie darf kürzer werden: Der Index fängt dann von vorn an, statt später
   // mitten im Takt auf ein Bild zu springen, das es inzwischen wieder gibt.
   useEffect(() => {
@@ -291,6 +305,7 @@ export default function WallpaperEngine({
   useEffect(() => {
     if (advanceSignal === advanceRef.current) return;
     advanceRef.current = advanceSignal;
+    brokenRef.current.clear();
     if (images.length > 1) {
       setCurrentIndex((prev) => (prev + 1) % images.length);
     }
@@ -427,6 +442,7 @@ export default function WallpaperEngine({
           fitClass={`${fitClass} ${posClass}`}
           durationMs={transitionMs}
           targetScale={kenBurnsScale}
+          onBroken={onBroken}
         />
       ) : transition === "none" ? (
         <img
@@ -434,6 +450,7 @@ export default function WallpaperEngine({
           alt=""
           className={`absolute inset-0 w-full h-full ${fitClass} ${posClass}`}
           decoding="async"
+          onError={() => onBroken?.(currentImage.id)}
         />
       ) : (
         <TwoSlotTransition
@@ -441,6 +458,7 @@ export default function WallpaperEngine({
           mode={transition}
           fitClass={`${fitClass} ${posClass}`}
           durationMs={transitionMs}
+          onBroken={onBroken}
         />
       )}
 
@@ -524,12 +542,14 @@ function KenBurnsSlot({
   fitClass,
   durationMs,
   targetScale,
+  onBroken,
 }: {
   image: WallpaperData;
   intervalMs: number;
   fitClass: string;
   durationMs: number;
   targetScale: number;
+  onBroken?: (id: string) => void;
 }) {
   return (
     <AnimatePresence initial={false}>
@@ -545,6 +565,7 @@ function KenBurnsSlot({
         }}
         className={`absolute inset-0 w-full h-full ${fitClass}`}
         decoding="async"
+        onError={() => onBroken?.(image.id)}
       />
     </AnimatePresence>
   );
@@ -559,7 +580,14 @@ function KenBurnsSlot({
 // during a transition (which Tizen renders as a hard cut). slotB initially
 // shows the same image as slotA so the very first crossfade still has
 // something to fade from.
-function TwoSlotTransition({ image, mode, fitClass, durationMs }: { image: WallpaperData; mode: "crossfade" | "slide"; fitClass: string; durationMs: number }) {
+function TwoSlotTransition({ image, mode, fitClass, durationMs, onBroken }: {
+  image: WallpaperData;
+  mode: "crossfade" | "slide";
+  fitClass: string;
+  durationMs: number;
+  /** Gesetzt heißt: Lädt ein Bild nicht, bleibt das alte stehen und das nächste ist dran. */
+  onBroken?: (id: string) => void;
+}) {
   const [slotA, setSlotA] = useState<WallpaperData>(image);
   const [slotB, setSlotB] = useState<WallpaperData>(image);
   const [active, setActive] = useState<"A" | "B">("A");
@@ -601,15 +629,19 @@ function TwoSlotTransition({ image, mode, fitClass, durationMs }: { image: Wallp
       }
     };
 
-    preloader.onload = swap;
-    // Network error or 404 — still swap so the playlist doesn't get stuck.
-    preloader.onerror = swap;
-    preloader.src = image.url;
-
     // Hard safety net: if neither onload nor onerror fires within 4 s
     // (some Smart-TV browsers go silent on huge images), force the swap
     // anyway — better a hard cut than a frozen wallpaper.
     const failsafe = setTimeout(swap, 4000);
+
+    preloader.onload = swap;
+    // Network error or 404 — still swap so the playlist doesn't get stuck.
+    preloader.onerror = () => {
+      if (!onBroken) return swap();
+      clearTimeout(failsafe);
+      onBroken(image.id);
+    };
+    preloader.src = image.url;
 
     return () => {
       cancelled = true;
@@ -618,7 +650,7 @@ function TwoSlotTransition({ image, mode, fitClass, durationMs }: { image: Wallp
       preloader.onerror = null;
       preloader.src = "";
     };
-  }, [image.id, active, image]);
+  }, [image.id, active, image, onBroken]);
 
   const slotStyle = (slotName: "A" | "B"): React.CSSProperties => {
     const isActive = slotName === active;
@@ -659,6 +691,7 @@ function TwoSlotTransition({ image, mode, fitClass, durationMs }: { image: Wallp
         className={`absolute inset-0 w-full h-full ${fitClass}`}
         style={slotStyle("A")}
         decoding="async"
+        onError={() => onBroken?.(slotA.id)}
       />
       <img
         src={slotB.url}
@@ -666,6 +699,7 @@ function TwoSlotTransition({ image, mode, fitClass, durationMs }: { image: Wallp
         className={`absolute inset-0 w-full h-full ${fitClass}`}
         style={slotStyle("B")}
         decoding="async"
+        onError={() => onBroken?.(slotB.id)}
       />
     </>
   );
