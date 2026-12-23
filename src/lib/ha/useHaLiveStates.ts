@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
+/** Seit wann (Uhrzeit dieses Bildschirms) und ob Home Assistant den Token ablehnt. */
+export type HaLost = { since: number; refused: boolean };
+
 type State = {
   states: Record<string, any>;
   connected: boolean;
@@ -30,6 +33,8 @@ let nextConsumerId = 1;
 let es: EventSource | null = null;
 let openKey = ""; // IDs, die aktuell auf der Leitung abonniert sind
 let sharedConnected = false;
+/** Home Assistant ist weg, obwohl unser Server da ist. null = alles gut oder unbekannt. */
+let lost: HaLost | null = null;
 const stateCache: Record<string, any> = {};
 const listeners = new Set<() => void>();
 let reopenTimer: ReturnType<typeof setTimeout> | null = null;
@@ -42,6 +47,20 @@ function unionKey(): string {
 
 function notifyAll() {
   for (const l of Array.from(listeners)) l();
+}
+
+/**
+ * Übernimmt, was der Server über seine Verbindung zu Home Assistant sagt.
+ * Nicht eingerichtet zählt nicht als Ausfall: Eine Ansicht darf Kacheln zeigen,
+ * zu denen es noch kein Home Assistant gibt.
+ */
+function applyConnection(msg: { connected?: unknown; status?: unknown; awayMs?: unknown }) {
+  if (typeof msg.connected !== "boolean") return;
+  sharedConnected = msg.connected;
+  lost =
+    msg.connected || msg.status === "unconfigured"
+      ? null
+      : { since: Date.now() - (Number(msg.awayMs) || 0), refused: msg.status === "refused" };
 }
 
 function syncStream() {
@@ -59,17 +78,17 @@ function syncStream() {
     openKey = key;
     if (!key) {
       sharedConnected = false;
+      lost = null;
       notifyAll();
       return;
     }
     const stream = new EventSource(`/api/ha/stream?ids=${encodeURIComponent(key)}`);
     es = stream;
-    stream.onopen = () => {
-      sharedConnected = true;
-      notifyAll();
-    };
+    // Kein onopen: Eine offene Leitung zu unserem Server sagt nichts darüber, ob
+    // der gerade Home Assistant erreicht. Das steht in der ersten Nachricht.
     stream.onerror = () => {
       sharedConnected = false;
+      lost = null; // unser Server ist weg, über Home Assistant wissen wir nichts
       notifyAll();
       // Browser handhabt automatischen Reconnect — nicht manuell schließen.
     };
@@ -79,7 +98,10 @@ function syncStream() {
         const msg = JSON.parse(ev.data);
         if (msg.type === "snapshot") {
           Object.assign(stateCache, msg.states ?? {});
-          if (typeof msg.connected === "boolean") sharedConnected = msg.connected;
+          applyConnection(msg);
+          notifyAll();
+        } else if (msg.type === "connection") {
+          applyConnection(msg);
           notifyAll();
         } else if (msg.type === "state") {
           const e = msg.entity;
@@ -153,4 +175,43 @@ export function useHaLiveStates(entityIds: string[], enabled: boolean = true): S
   }, [idsKey, enabled]);
 
   return { states, connected, error };
+}
+
+/**
+ * Ist Home Assistant länger als `afterMs` nicht erreichbar? Liefert null, solange
+ * alles gut ist, und auch dann, wenn keine Kachel dieser Seite Live-Werte zeigt:
+ * Öffnet selbst keinen Stream, sondern hört nur mit.
+ */
+export function useHaConnectionLost(afterMs: number): HaLost | null {
+  const [shown, setShown] = useState<HaLost | null>(null);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const listener = () => {
+      clearTimeout(timer);
+      if (!lost) {
+        setShown(null);
+        return;
+      }
+      const now = lost;
+      const wait = now.since + afterMs - Date.now();
+      if (wait > 0) {
+        timer = setTimeout(listener, wait);
+        return;
+      }
+      // Jede Nachricht des Servers rechnet `since` neu aus. Auf die Minute genau
+      // reicht, sonst zeichnete der Hinweis sich bei jeder neu.
+      setShown((prev) =>
+        prev && prev.refused === now.refused && Math.abs(prev.since - now.since) < 60_000 ? prev : now,
+      );
+    };
+    listeners.add(listener);
+    listener();
+    return () => {
+      listeners.delete(listener);
+      clearTimeout(timer);
+    };
+  }, [afterMs]);
+
+  return shown;
 }

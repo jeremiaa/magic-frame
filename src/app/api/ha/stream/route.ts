@@ -23,6 +23,7 @@ export async function GET(req: NextRequest) {
   let heartbeat: ReturnType<typeof setInterval> | null = null;
   let onState: ((entity: any) => void) | null = null;
   let onSnapshotReady: (() => void) | null = null;
+  let onStatus: (() => void) | null = null;
   let cleaned = false;
 
   const stream = new ReadableStream({
@@ -36,6 +37,14 @@ export async function GET(req: NextRequest) {
         }
       };
 
+      // Was der Bildschirm über die Verbindung wissen muss: ob die Werte
+      // aktuell sind, und wenn nicht, seit wann und warum.
+      const connection = () => ({
+        connected: broadcaster.isConnected(),
+        status: broadcaster.getStatus(),
+        awayMs: broadcaster.awayMs(),
+      });
+
       // Initial-Snapshot — falls Cache leer, erst emit snapshot abwarten.
       const sendSnapshot = () => {
         const snap =
@@ -43,7 +52,7 @@ export async function GET(req: NextRequest) {
             ? broadcaster.getCachedMany(ids)
             : ({} as Record<string, any>);
         safeEnqueue(
-          `data: ${JSON.stringify({ type: "snapshot", states: snap, connected: broadcaster.isConnected() })}\n\n`,
+          `data: ${JSON.stringify({ type: "snapshot", states: snap, ...connection() })}\n\n`,
         );
       };
       sendSnapshot();
@@ -56,6 +65,9 @@ export async function GET(req: NextRequest) {
         safeEnqueue(`data: ${JSON.stringify({ type: "state", entity })}\n\n`);
       };
       broadcaster.on("state", onState);
+
+      onStatus = () => safeEnqueue(`data: ${JSON.stringify({ type: "connection", ...connection() })}\n\n`);
+      broadcaster.on("status", onStatus);
 
       heartbeat = setInterval(() => safeEnqueue(`:hb\n\n`), 25_000);
 
@@ -72,6 +84,7 @@ export async function GET(req: NextRequest) {
     cleaned = true;
     if (onState) broadcaster.off("state", onState);
     if (onSnapshotReady) broadcaster.off("snapshot", onSnapshotReady);
+    if (onStatus) broadcaster.off("status", onStatus);
     if (heartbeat) clearInterval(heartbeat);
     broadcaster.removeSubscriber();
   }

@@ -2406,4 +2406,6 @@ export const EN: Record<string, string> = {
   "Google-Fußzeile ausblenden": "Hide Google footer",
   "Blendet „+ Google Kalender“ und das Google-Logo unter dem Kalender aus.": "Hides “+ Google Calendar” and the Google logo below the calendar.",
   "Aus: Berührungen gehen nicht an die Seite, niemand verirrt sich beim Antippen auf eine andere Seite.": "Off: touches don't reach the page, so nobody wanders off to another page by tapping.",
+  "Home Assistant lehnt seit {time} den Token ab.": "Home Assistant has been rejecting the token since {time}.",
+  "Home Assistant ist seit {time} nicht erreichbar.": "Home Assistant has not been reachable since {time}.",
 };

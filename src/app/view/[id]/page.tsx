@@ -14,6 +14,7 @@ import { useHaLiveStates } from "@/lib/ha/useHaLiveStates";
 import { calendarOwnSurface } from "@/lib/widgets/calendar-surface";
 import { cameraFullscreenTriggers, cameraTriggerMatches } from "@/lib/widgets/camera-fullscreen";
 import ActionRefusedToast from "@/components/ActionRefusedToast";
+import HaConnectionHint from "@/components/HaConnectionHint";
 import FestiveLayer from "@/components/festive/FestiveLayer";
 import { useT } from "@/lib/i18n/LocaleProvider";
 
@@ -629,6 +630,7 @@ export default function DashboardView({ params }: { params: Promise<{ id: string
           Kacheln, eine darüber — beide lassen jede Berührung durch. Aus = nichts. */}
       <FestiveLayer settings={viewSettings?.festive} placement="back" />
       <ActionRefusedToast />
+      <HaConnectionHint />
 
       {/* Diese Ansicht gibt es nicht. Bewusst ruhig gehalten — das hier haengt
           an einer Wand, nicht auf einem Schreibtisch — aber unmissverstaendlich:

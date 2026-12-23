@@ -2527,9 +2527,20 @@ why Magic Frame cannot be run as two copies.
 
 If the connection to Home Assistant drops, the server tries again after two
 seconds, then four, then eight, up to a minute between attempts, for as long as
-at least one display is listening. It re-reads the address and token on every
-attempt, so correcting a wrong token on the Integrations page is picked up by
-the next retry — you do not have to restart anything.
+at least one display is listening. Some outages do not announce themselves — a
+virtual machine that is switched off, a router that restarts. So the server asks
+for a sign of life every 25 seconds, and if nothing has come back for about a
+minute it opens a new connection and fetches every state again.
+
+While Home Assistant is away, the widgets keep showing the last values. After a
+minute and a half a display with live widgets says so in a small line at the
+bottom: *Home Assistant has not been reachable since 14:32.* It disappears by
+itself when the values are current again.
+
+A token that Home Assistant rejects is sent only once. Home Assistant counts
+every try as a failed login and can lock the server out for it. The display then
+reads *Home Assistant has been rejecting the token since …* — enter a new token
+on the Integrations page and the displays connect right away, without a restart.
 
 **This is why Magic Frame runs as one instance and cannot be scaled to two.**
 The entity cache and the WebSocket live in the memory of a single process. A

@@ -2362,4 +2362,6 @@ export const NN: Record<string, string> = {
   "Google-Fußzeile ausblenden": "Skjul Google-botntekst",
   "Blendet „+ Google Kalender“ und das Google-Logo unter dem Kalender aus.": "Skjuler «+ Google Kalender» og Google-logoen under kalenderen.",
   "Aus: Berührungen gehen nicht an die Seite, niemand verirrt sich beim Antippen auf eine andere Seite.": "Av: berøringar når ikkje sida, så ingen hamnar på ei anna side ved å trykke.",
+  "Home Assistant lehnt seit {time} den Token ab.": "Home Assistant har avvist tokenet sidan {time}.",
+  "Home Assistant ist seit {time} nicht erreichbar.": "Home Assistant har ikkje vore tilgjengeleg sidan {time}.",
 };

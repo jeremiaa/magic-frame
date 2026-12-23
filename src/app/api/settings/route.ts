@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAppSettings, updateAppSettings, type AppSettingsShape } from "@/lib/settings/store";
 import { supervisorHaCredentials } from "@/lib/runtime/addon";
+import { getBroadcaster } from "@/lib/ha-bridge/broadcaster";
 import {
   verifyAdmin,
   ForbiddenError,
@@ -90,6 +91,11 @@ export async function POST(req: NextRequest) {
     if (im.secret !== undefined) patch.immichApiKey = im.secret;
 
     await updateAppSettings(patch);
+    // Die Bildschirme hängen an EINER Verbindung. Ohne das hier behielten sie die
+    // alte, bis Home Assistant oder Magic Frame das nächste Mal neu startet.
+    if ((patch.haUrl ?? current.haUrl) !== current.haUrl || (patch.haToken ?? current.haToken) !== current.haToken) {
+      getBroadcaster().reconnect();
+    }
     return NextResponse.json({ ok: true });
   } catch (err: any) {
     console.error("[settings] POST error:", err);
