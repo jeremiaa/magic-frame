@@ -5,6 +5,7 @@ import { Icon } from "./WidgetIcon";
 import { Activity } from "lucide-react";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { useGlassStyle } from "@/lib/ui/glass";
+import { useStateText } from "@/lib/ha/useStateText";
 import Sparkline from "./ha/Sparkline";
 
 // Sensor-Widget (#20): Anzeige-Pendant zum HA-Widget. Mehrere HA-Entities als
@@ -12,15 +13,9 @@ import Sparkline from "./ha/Sparkline";
 // Teilt das Glass-Styling (Theme/Opacity/Blur) + Icon-Rahmen mit dem HA-Widget.
 type Slot = { entityId?: string; icon?: string; label?: string; color?: string; unit?: string; decimals?: number };
 
-function formatValue(rawState: any, decimals?: number): string {
-  if (rawState == null || rawState === "unavailable" || rawState === "unknown") return "—";
-  const num = parseFloat(rawState);
-  if (typeof decimals === "number" && !isNaN(num)) return num.toFixed(decimals);
-  return String(rawState);
-}
-
 export default function SensorWidget({ config }: { config?: any }) {
   const t = useT();
+  const { valueText } = useStateText();
   const slots: Slot[] = Array.isArray(config?.entities) ? config.entities : [];
   const design: string = config?.design === "grid" ? "grid" : "cards";
   const iconFrame: boolean = config?.iconFrame === true;
@@ -124,7 +119,7 @@ export default function SensorWidget({ config }: { config?: any }) {
         icon: s.icon || attrs.icon || "mdi:gauge",
         color: (s.color ?? "").trim(),
         label: (s.label ?? "").trim() || attrs.friendly_name || s.entityId!,
-        value: formatValue(st?.state, s.decimals),
+        value: valueText(st, s.decimals),
         unit: (s.unit ?? "").trim() || attrs.unit_of_measurement || "",
       };
     });

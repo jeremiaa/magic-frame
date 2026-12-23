@@ -322,7 +322,7 @@ devices. Note that a `binary_sensor` only ever reports `on` and `off` — never
 | `progressEntity` | — | An entity reporting 0–100. |
 | `progressStyle` | `bar` | `bar` along the bottom or `ring` on the right. |
 | `progressShowPercent` | on | The number inside the ring. |
-| `showState` | on | Show the raw state word on the card. |
+| `showState` | on | Show the state on the card. |
 | `artworkAsTileBg` | on | Blur the picture across the card as its background. |
 | `bgBlur`, `bgZoom` | 16 px, 120 % | How blurred, and how far that background is enlarged to fill the card. |
 | `statusAccent` | `#0ea5e9` | The card's accent colour. |

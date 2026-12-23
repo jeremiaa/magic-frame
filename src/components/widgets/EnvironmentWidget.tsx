@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { useGlassStyle } from "@/lib/ui/glass";
+import { useStateText } from "@/lib/ha/useStateText";
 import { uvToMeteoconName, windToBeaufortMeteoconName } from "@/lib/weather/wmo";
 
 // Umwelt-Widget: Pollen, Luftqualität (AQI + Schadstoffe), UV, Solar und Wind
@@ -129,6 +130,7 @@ type HaSlot = { entityId?: string; icon?: string; label?: string; color?: string
 
 export default function EnvironmentWidget({ config }: { config?: any }) {
   const t = useT();
+  const { valueText } = useStateText();
   const glass = useGlassStyle(config);
   const lat: string = config?.lat || "";
   const lon: string = config?.lon || "";
@@ -312,18 +314,12 @@ export default function EnvironmentWidget({ config }: { config?: any }) {
     if (!s.entityId) continue;
     const st = haStates[s.entityId];
     const attrs = st?.attributes ?? {};
-    const raw = st?.state;
-    let value = "—";
-    if (raw != null && raw !== "unavailable" && raw !== "unknown") {
-      const num = parseFloat(raw);
-      value = typeof s.decimals === "number" && !isNaN(num) ? num.toFixed(s.decimals) : String(raw);
-    }
     tiles.push({
       key: `ha-${s.entityId}`,
       iconify: s.icon || attrs.icon || "mdi:leaf",
       iconColor: (s.color ?? "").trim() || undefined,
       label: (s.label ?? "").trim() || attrs.friendly_name || s.entityId,
-      value,
+      value: valueText(st, s.decimals),
       sub: (s.unit ?? "").trim() || attrs.unit_of_measurement || undefined,
     });
   }

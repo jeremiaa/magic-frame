@@ -3,6 +3,7 @@ import { prisma } from "@/lib/companion/prisma";
 import { getDefaultLocale } from "@/lib/i18n/default-locale";
 import { forecastWeekday, intlDateLocale, uses12HourClock, type Locale } from "@/lib/i18n/locales";
 import { translate } from "@/lib/i18n/translate";
+import { valueText } from "@/lib/ha/state-text";
 import { wmoToText } from "@/lib/weather/wmo";
 import {
   calendarExclusions,
@@ -401,7 +402,7 @@ function hourlyLines(data: any, deg: string, ctx: Ctx): string[] {
 
 type Slot = { entityId?: string; label?: string; unit?: string; decimals?: number };
 
-async function haStateLines(slots: Slot[]): Promise<string[] | null> {
+async function haStateLines(slots: Slot[], ctx: Ctx): Promise<string[] | null> {
   const wanted = slots.filter((s) => s.entityId);
   if (wanted.length === 0) return [];
   const states = await getJson("/api/ha/state", { ids: wanted.map((s) => s.entityId!).join(",") });
@@ -411,8 +412,11 @@ async function haStateLines(slots: Slot[]): Promise<string[] | null> {
     const entity = states[slot.entityId!];
     const raw = entity?.state;
     if (raw == null || raw === "unavailable" || raw === "unknown") continue;
-    const num = parseFloat(raw);
-    const value = typeof slot.decimals === "number" && !isNaN(num) ? num.toFixed(slot.decimals) : String(raw);
+    const value = valueText(
+      entity,
+      { locale: intlDateLocale(ctx.locale), hour12: uses12HourClock(ctx.locale), now: ctx.now.getTime() },
+      slot.decimals,
+    );
     const label = slot.label || entity.attributes?.friendly_name || slot.entityId;
     const unit = slot.unit || entity.attributes?.unit_of_measurement || "";
     lines.push(`${label}: ${value}${unit ? ` ${unit}` : ""}`);
@@ -421,7 +425,7 @@ async function haStateLines(slots: Slot[]): Promise<string[] | null> {
 }
 
 async function sensorToText(config: any, ctx: Ctx): Promise<string[]> {
-  const lines = await haStateLines(Array.isArray(config.entities) ? config.entities : []);
+  const lines = await haStateLines(Array.isArray(config.entities) ? config.entities : [], ctx);
   return lines ?? unavailable("Sensor", ctx);
 }
 
@@ -462,7 +466,7 @@ async function environmentToText(config: any, ctx: Ctx): Promise<string[]> {
     }
     if (config.showSolar && data.solar?.shortwave != null) lines.push(`${ctx.t("Solar")}: ${Math.round(data.solar.shortwave)} W/m²`);
   }
-  const ha = await haStateLines(Array.isArray(config.haEntities) ? config.haEntities : []);
+  const ha = await haStateLines(Array.isArray(config.haEntities) ? config.haEntities : [], ctx);
   if (ha) lines.push(...ha);
   return lines;
 }

@@ -8,6 +8,7 @@ import { useGlassStyle } from "@/lib/ui/glass";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { haAction } from "@/lib/ha/action-client";
 import { ownTextFactor } from "@/lib/ui/own-text-size";
+import { useStateText } from "@/lib/ha/useStateText";
 
 // Status-Karte: "Gerät X macht gerade was" — Auto lädt, Drucker druckt,
 // Toniebox spielt. Bild aus jeder Entität mit entity_picture (über den
@@ -92,6 +93,7 @@ export default function StatusWidget({ config, onVisibilityChange }: {
   onVisibilityChange?: (isVisible: boolean) => void;
 }) {
   const t = useT();
+  const { stateText, valueText } = useStateText();
 
   const statusEntity: string = (config?.statusEntity || "").trim();
   const statusStates: string[] = (config?.statusStates || "")
@@ -262,7 +264,7 @@ export default function StatusWidget({ config, onVisibilityChange }: {
   if (!rendered) return <div ref={boxRef} className="w-full h-full" />;
 
   const title: string = (config?.label || "").trim() || state?.attributes?.friendly_name || statusEntity;
-  const stateText: string = state?.attributes?.status_text || state?.state || "";
+  const statusText: string = state?.attributes?.status_text || stateText(state);
 
   // Fortschritt (0–100) — Ladestand, Druck-% …
   const progState = progressEntity ? live.states[progressEntity] : null;
@@ -277,7 +279,7 @@ export default function StatusWidget({ config, onVisibilityChange }: {
     if (!s) return null;
     const unit = s.attributes?.unit_of_measurement || "";
     const label = (d.label || "").trim() || s.attributes?.friendly_name || "";
-    const value = s.state === "unavailable" || s.state === "unknown" ? "—" : s.state;
+    const value = valueText(s);
     return (
       <span key={`${d.entity}-${i}`} className="whitespace-nowrap" style={{ color: fgDim }}>
         {label && <span className="opacity-75">{label} </span>}
@@ -312,15 +314,15 @@ export default function StatusWidget({ config, onVisibilityChange }: {
   const titleRow = (center: boolean) => (
     <div className={`flex items-baseline gap-[0.5em] min-w-0 ${center ? "justify-center" : ""}`}>
       <span className="font-bold tracking-tight leading-tight truncate" style={{ fontSize: "0.95em" }}>{title}</span>
-      {(showState || isAlert) && stateText && (
+      {(showState || isAlert) && statusText && (
         isAlert ? (
           // Alarm: fettes Pill statt dezentem Text — muss aus 5 m Entfernung lesbar sein.
           <span className="uppercase tracking-widest font-extrabold whitespace-nowrap shrink-0 rounded-full self-center"
             style={{ fontSize: "0.72em", backgroundColor: accent, color: "#ffffff", padding: "0.14em 0.65em", boxShadow: `0 2px 12px ${accent}80` }}>
-            {stateText}
+            {statusText}
           </span>
         ) : (
-          <span className="uppercase tracking-wider font-medium whitespace-nowrap shrink-0" style={{ fontSize: "0.58em", color: accent }}>{stateText}</span>
+          <span className="uppercase tracking-wider font-medium whitespace-nowrap shrink-0" style={{ fontSize: "0.58em", color: accent }}>{statusText}</span>
         )
       )}
     </div>

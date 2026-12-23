@@ -7,6 +7,7 @@ import EntityModal from "./ha/EntityModal";
 import Sparkline from "./ha/Sparkline";
 import { useGlassStyle } from "@/lib/ui/glass";
 import { useHaLiveStates } from "@/lib/ha/useHaLiveStates";
+import { useStateText } from "@/lib/ha/useStateText";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { haAction } from "@/lib/ha/action-client";
 import { ACTIVE_STATES } from "@/lib/ha/active-states";
@@ -51,6 +52,7 @@ const TimerCountdown = ({ finishesAt, baseState }: { finishesAt?: string, baseSt
 
 export default function HomeAssistantWidget({ config, onVisibilityChange }: { config?: any, onVisibilityChange?: (isVisible: boolean) => void }) {
   const t = useT();
+  const { stateText } = useStateText();
   const [statesDict, setStatesDict] = useState<Record<string, any>>({});
   const [error, setError] = useState("");
   const [openColorModal, setOpenColorModal] = useState<string | null>(null);
@@ -385,7 +387,7 @@ export default function HomeAssistantWidget({ config, onVisibilityChange }: { co
                        {domain === 'timer' ? (
                           <TimerCountdown finishesAt={finishesAt} baseState={stateVal} />
                        ) : (
-                          <span>{stateVal}</span>
+                          <span>{stateText(stateObj)}</span>
                        )}
                        {unit && <span>{unit}</span>}
                    </span>
@@ -420,7 +422,7 @@ export default function HomeAssistantWidget({ config, onVisibilityChange }: { co
                        {domain === 'timer' ? (
                           <TimerCountdown finishesAt={finishesAt} baseState={stateVal} />
                        ) : (
-                          <span style={{ fontSize: '0.7em' }}>{stateVal}</span>
+                          <span style={{ fontSize: '0.7em' }}>{stateText(stateObj)}</span>
                        )}
                        {unit && !['timer'].includes(domain) && <span style={{ fontSize: '0.6em' }}>{unit}</span>}
                     </div>

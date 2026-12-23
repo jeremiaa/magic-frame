@@ -64,6 +64,18 @@ yellow — unless you set your own colour, which always wins.
 
 A row with a colour set but no `colorWhen` is coloured all the time.
 
+### Dates and times
+
+Home Assistant reports a moment as `2026-12-24T05:30:00+00:00`, in UTC. The tile
+writes `tomorrow 06:30` instead, in the language and the time zone of the display:
+just the time for today, the weekday for the coming days, the date for everything
+else. The Sensor widget, the Status card, your own sensors in the Environment
+widget and [digests](digests.md) do the same. A digest uses the time zone of the
+server, `TZ` in your `.env`.
+
+`hideWhen`, `showIfState` and `colorWhen` still compare the state as Home
+Assistant reports it.
+
 ### The whole widget
 
 | Setting | Default | What it does |
