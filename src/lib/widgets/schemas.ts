@@ -1,19 +1,5 @@
 import { z } from "zod";
 
-export const WIDGET_TYPES = [
-  "ClockWidget.tsx",
-  "WeatherWidget.tsx",
-  "CalendarWidget.tsx",
-  "ButtonWidget.tsx",
-  "HomeAssistantWidget.tsx",
-  "HANotificationWidget.tsx",
-  "TimerWidget.tsx",
-  "MessagesWidget.tsx",
-  "ShoppingListWidget.tsx",
-  "TodosWidget.tsx",
-  "SchoolRotationWidget.tsx",
-] as const;
-
 const baseConfig = z
   .object({
     fontSize: z.number().optional(),
@@ -710,7 +696,6 @@ export const layoutSyncBodySchema = z.object({
   dashboardId: z.string().optional(),
 });
 
-export type WidgetType = (typeof WIDGET_TYPES)[number];
 export type ClockConfig = z.infer<typeof clockConfig>;
 export type WeatherConfig = z.infer<typeof weatherConfig>;
 export type CalendarConfig = z.infer<typeof calendarConfig>;

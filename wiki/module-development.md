@@ -266,19 +266,10 @@ widget draws its own card or fills its tile to the edge: `isCardBased`,
 duplicated** in `src/app/editor/_components/WidgetPreview.tsx` and the two must
 be kept identical, or the editor preview stops matching the display.
 
-### `WIDGET_TYPES` is not required
+### The two entries in `schemas.ts`
 
-`src/lib/widgets/schemas.ts` opens with an array called `WIDGET_TYPES`, and older
-notes call adding to it mandatory. **It is not.** Nothing in the repository
-imports `WIDGET_TYPES`, and nothing imports the `WidgetType` type derived from
-it — `grep -rn "WIDGET_TYPES" src/` returns only the two lines that declare them.
-
-It has also gone stale in a way that proves the point: it lists ten widget types
-while the product has eighteen. Adding to it is harmless and arguably tidy;
-leaving it alone changes nothing.
-
-What **is** required in that file is the pair further down: the `<name>Config`
-object built from `baseConfig`, and the matching member of the
+`src/lib/widgets/schemas.ts` needs both: the `<name>Config` object built from
+`baseConfig`, and the matching member of the
 `z.discriminatedUnion("type", …)`. `/api/layout/sync` validates against that
 union before writing anything, so a missing member means the save is rejected
 with `Invalid layout payload` — and the user loses the whole view's changes, not
