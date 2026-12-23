@@ -68,7 +68,9 @@ export async function GET(req: NextRequest) {
         return new NextResponse("Invalid photo asset", { status: 400 });
       }
 
-      let listing = await fetchCloudKitAlbumListing(album.shortGUID, AbortSignal.timeout(20_000));
+      let listing = await fetchCloudKitAlbumListing(album.shortGUID, AbortSignal.timeout(20_000), {
+        allowStale: true,
+      });
       let photo = listing.photos.find((item) => item.assetId === asset);
       if (!photo) {
         return new NextResponse("Photo is no longer in this shared album", { status: 404 });

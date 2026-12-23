@@ -63,7 +63,9 @@ export async function GET(req: NextRequest) {
     const showMetadata = wp.showMetadata === true;
 
     if (album.kind === "cloudkit") {
-      const listing = await fetchCloudKitAlbumListing(album.shortGUID, AbortSignal.timeout(20_000));
+      // Ein Album mit Tausenden Fotos sind Dutzende Anfragen an Apple. Der Bildschirm
+      // fragt die Liste nur einmal an, also lieber warten als aufgeben.
+      const listing = await fetchCloudKitAlbumListing(album.shortGUID, AbortSignal.timeout(90_000));
       if (listing.totalAssets === 0 && listing.photos.length === 0) {
         return NextResponse.json({ error: "This shared album has no photos available." }, { status: 404 });
       }

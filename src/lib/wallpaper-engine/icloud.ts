@@ -87,6 +87,8 @@ type CachedCloudKitListing = {
 type CloudKitCacheState = {
   resolveCache: Map<string, ResolvedCloudKitAlbum>;
   albumCache: Map<string, CachedCloudKitListing>;
+  /** Auflistungen, die gerade laufen. */
+  listings: Map<string, Promise<CloudKitAlbumListing>>;
 };
 
 const MAX_SHARED_ALBUM_TOKEN_LENGTH = 512;
@@ -106,6 +108,11 @@ const CLOUDKIT_DEFAULT_RESOLVE_TTL_MS = 5 * 60_000;
 const CLOUDKIT_MAX_RESOLVE_TTL_MS = 30 * 60_000;
 const CLOUDKIT_TOKEN_REFRESH_BUFFER_MS = 60_000;
 const CLOUDKIT_ALBUM_CACHE_TTL_MS = 5 * 60_000;
+/** So lange nach Ablauf darf ein einzelnes Foto noch aus der alten Liste kommen. */
+const CLOUDKIT_ALBUM_STALE_MS = 30 * 60_000;
+/** Zeit für eine Anfrage an Apple und für ein ganzes Album. */
+const CLOUDKIT_REQUEST_TIMEOUT_MS = 20_000;
+const CLOUDKIT_LISTING_TIMEOUT_MS = 180_000;
 const CLOUDKIT_MAX_CACHE_ENTRIES = 64;
 
 const BROWSER_IMAGE_EXTENSIONS: Record<string, string> = {
@@ -153,6 +160,7 @@ function getCloudKitCacheState(): CloudKitCacheState {
     holder[GLOBAL_CACHE_KEY] = {
       resolveCache: new Map(),
       albumCache: new Map(),
+      listings: new Map(),
     };
   }
   return holder[GLOBAL_CACHE_KEY];
@@ -169,9 +177,10 @@ function setBoundedCacheEntry<T>(cache: Map<string, T>, key: string, value: T) {
 }
 
 export function clearIcloudCloudKitCaches() {
-  const { resolveCache, albumCache } = getCloudKitCacheState();
+  const { resolveCache, albumCache, listings } = getCloudKitCacheState();
   resolveCache.clear();
   albumCache.clear();
+  listings.clear();
 }
 
 export function isValidIcloudContentHost(hostname: string): boolean {
@@ -578,6 +587,11 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
+function requestSignal(deadline?: AbortSignal): AbortSignal {
+  const own = AbortSignal.timeout(CLOUDKIT_REQUEST_TIMEOUT_MS);
+  return deadline ? AbortSignal.any([deadline, own]) : own;
+}
+
 async function resolveCloudKitAlbum(
   shortGUID: string,
   signal?: AbortSignal,
@@ -602,7 +616,7 @@ async function resolveCloudKitAlbum(
         Origin: CLOUDKIT_ORIGIN,
       },
       body: JSON.stringify({ shortGUIDs: [{ value: shortGUID }] }),
-      signal,
+      signal: requestSignal(signal),
     });
   } catch (error) {
     if (isAbortOrTimeout(error)) throw error;
@@ -714,7 +728,7 @@ async function queryCloudKitRecords(
           Origin: CLOUDKIT_ORIGIN,
         },
         body: JSON.stringify(payload),
-        signal,
+        signal: requestSignal(signal),
       });
     } catch (error) {
       if (isAbortOrTimeout(error)) throw error;
@@ -748,52 +762,80 @@ async function queryCloudKitRecords(
   return allRecords;
 }
 
+/** Wartet auf eine gemeinsame Auflistung, aber höchstens so lange wie der eigene Aufrufer. */
+function waitFor<T>(work: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return work;
+  return new Promise<T>((resolve, reject) => {
+    const giveUp = () => reject(signal.reason);
+    if (signal.aborted) return giveUp();
+    signal.addEventListener("abort", giveUp, { once: true });
+    work.then(resolve, reject).finally(() => signal.removeEventListener("abort", giveUp));
+  });
+}
+
 /**
  * Resolve and list a CloudKit public shared album, caching both the resolved
  * anonymous access token (until shortly before tokenTTL) and the album photo
  * listing (for a few minutes) in memory so photo requests do not re-list the
  * whole album. On 401/403 from query, re-resolves once.
+ *
+ * There is at most one listing per album at a time, and everybody who asks
+ * meanwhile waits for it. `signal` only ends the waiting: a big album takes
+ * dozens of requests, and a listing that is thrown away halfway would start at
+ * page one the next time and never finish.
+ *
+ * `allowStale` hands out a listing that ran out a short while ago and renews it
+ * in the background. Meant for single photos, which are on a screen right now.
  */
 export async function fetchCloudKitAlbumListing(
   shortGUID: string,
   signal?: AbortSignal,
+  options?: { forceRefresh?: boolean; allowStale?: boolean; fetchImpl?: typeof fetch },
+): Promise<CloudKitAlbumListing> {
+  const { albumCache, listings } = getCloudKitCacheState();
+  const now = Date.now();
+  const cached = options?.forceRefresh ? undefined : albumCache.get(shortGUID);
+  const known: CloudKitAlbumListing | null = cached
+    ? { title: cached.title, photos: cached.photos, totalAssets: cached.totalAssets, fromCache: true }
+    : null;
+  if (known && cached && cached.expiresAt > now) return known;
+
+  let listing = listings.get(shortGUID);
+  if (!listing) {
+    listing = listCloudKitAlbum(shortGUID, options).finally(() => {
+      if (listings.get(shortGUID) === listing) listings.delete(shortGUID);
+    });
+    // Vielleicht wartet am Ende niemand mehr darauf. Ein Fehler ohne Empfänger
+    // würde sonst den ganzen Prozess beenden.
+    listing.catch(() => {});
+    listings.set(shortGUID, listing);
+  }
+  if (known && cached && options?.allowStale && cached.expiresAt + CLOUDKIT_ALBUM_STALE_MS > now) return known;
+  return waitFor(listing, signal);
+}
+
+async function listCloudKitAlbum(
+  shortGUID: string,
   options?: { forceRefresh?: boolean; fetchImpl?: typeof fetch },
 ): Promise<CloudKitAlbumListing> {
   const { resolveCache, albumCache } = getCloudKitCacheState();
-  const now = Date.now();
-  if (!options?.forceRefresh) {
-    const cached = albumCache.get(shortGUID);
-    if (cached && cached.expiresAt > now) {
-      return {
-        title: cached.title,
-        photos: cached.photos,
-        totalAssets: cached.totalAssets,
-        fromCache: true,
-      };
-    }
-  }
+  const deadline = AbortSignal.timeout(CLOUDKIT_LISTING_TIMEOUT_MS);
 
-  let resolved = await resolveCloudKitAlbum(shortGUID, signal, options);
+  let resolved = await resolveCloudKitAlbum(shortGUID, deadline, options);
   let records: CloudKitRecord[];
   try {
-    records = await queryCloudKitRecords(resolved, signal, options?.fetchImpl);
+    records = await queryCloudKitRecords(resolved, deadline, options?.fetchImpl);
   } catch (error) {
-    if (error instanceof CloudKitAuthError) {
-      resolveCache.delete(shortGUID);
-      resolved = await resolveCloudKitAlbum(shortGUID, signal, {
-        ...options,
-        forceRefresh: true,
-      });
-      try {
-        records = await queryCloudKitRecords(resolved, signal, options?.fetchImpl);
-      } catch (retryError) {
-        if (retryError instanceof CloudKitAuthError) {
-          throw new Error(`Apple's Shared Album service returned ${retryError.status}.`);
-        }
-        throw retryError;
+    if (!(error instanceof CloudKitAuthError)) throw error;
+    resolveCache.delete(shortGUID);
+    resolved = await resolveCloudKitAlbum(shortGUID, deadline, { ...options, forceRefresh: true });
+    try {
+      records = await queryCloudKitRecords(resolved, deadline, options?.fetchImpl);
+    } catch (retryError) {
+      if (retryError instanceof CloudKitAuthError) {
+        throw new Error(`Apple's Shared Album service returned ${retryError.status}.`);
       }
-    } else {
-      throw error;
+      throw retryError;
     }
   }
 
@@ -804,11 +846,5 @@ export async function fetchCloudKitAlbumListing(
     totalAssets,
     expiresAt: Date.now() + CLOUDKIT_ALBUM_CACHE_TTL_MS,
   });
-
-  return {
-    title: resolved.title,
-    photos,
-    totalAssets,
-    fromCache: false,
-  };
+  return { title: resolved.title, photos, totalAssets, fromCache: false };
 }

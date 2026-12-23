@@ -438,6 +438,64 @@ eq(secondListing.fromCache, true, 'second listing served from in-memory album ca
 eq(resolveCalls, 2, 'cached listing does not call resolve');
 eq(queryCalls, 3, 'cached listing does not call query');
 
+step('CloudKit: one listing for everybody, and time for a big album');
+{
+  clearIcloudCloudKitCaches();
+  let resolves = 0;
+  let pages = 0;
+  const PAGES = 6;
+  const slowFetch = async (url, init) => {
+    await new Promise((r) => setTimeout(r, 20));
+    init.signal.throwIfAborted();
+    if (String(url).includes('/public/records/resolve')) {
+      resolves += 1;
+      return new Response(JSON.stringify({ results: [{
+        zoneID: { zoneName: 'SharedCollection-FAKE' },
+        requireAppleLogin: false,
+        anonymousPublicAccess: { token: 't', tokenTTL: 1_800_000, databasePartition: 'https://p131-ckdatabasews.icloud.com:443' },
+      }] }), { status: 200 });
+    }
+    pages += 1;
+    const page = Number(JSON.parse(init.body).continuationMarker ?? 1);
+    return new Response(JSON.stringify({
+      records: fixtureRecords.slice(0, 2),
+      ...(page < PAGES ? { continuationMarker: String(page + 1) } : {}),
+    }), { status: 200 });
+  };
+  const list = (signal, options) => fetchCloudKitAlbumListing(FAKE_SHORT_GUID, signal, { fetchImpl: slowFetch, ...options });
+
+  await assert.rejects(() => list(AbortSignal.timeout(50)), { name: 'TimeoutError' });
+  ok(pages < PAGES, 'the first caller gave up halfway');
+  const all = await Promise.all([list(), list(), list(), list(undefined, { forceRefresh: true })]);
+  eq([resolves, pages], [1, PAGES], 'the listing went on, and four more callers shared it');
+  ok(all.every((l) => l.photos.length === all[0].photos.length && !l.fromCache), 'all got the same album');
+  eq((await list()).fromCache, true, 'after that it is remembered');
+
+  const realNow = Date.now;
+  try {
+    Date.now = () => realNow() + 6 * 60_000;
+    eq((await list(undefined, { allowStale: true })).fromCache, true, 'a photo on a screen does not wait for the new list');
+    await list();
+    eq(pages, 2 * PAGES, 'which is fetched once, in the background');
+    Date.now = () => realNow() + 60 * 60_000;
+    eq((await list(undefined, { allowStale: true })).fromCache, false, 'a list from an hour ago is too old');
+  } finally {
+    Date.now = realNow;
+  }
+
+  clearIcloudCloudKitCaches();
+  const lost = [];
+  const onLost = (e) => lost.push(e);
+  process.on('unhandledRejection', onLost);
+  const broken = async () => { await new Promise((r) => setTimeout(r, 30)); return new Response('', { status: 500 }); };
+  await assert.rejects(() => fetchCloudKitAlbumListing(FAKE_SHORT_GUID, AbortSignal.timeout(5), { fetchImpl: broken }), { name: 'TimeoutError' });
+  await new Promise((r) => setTimeout(r, 80));
+  process.off('unhandledRejection', onLost);
+  eq(lost.length, 0, 'a failure nobody waits for does not take the server down');
+  await assert.rejects(() => fetchCloudKitAlbumListing(FAKE_SHORT_GUID, undefined, { fetchImpl: broken }), /500/);
+  checks += 3;
+}
+
 step('CloudKit token non-leakage on transport error');
 clearIcloudCloudKitCaches();
 const SECRET_TOKEN = 'super-secret-cloudkit-token-never-leak';
