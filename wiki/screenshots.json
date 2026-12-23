@@ -26,8 +26,8 @@
         }
       ],
       "takenAt": {
-        "src/app/view/[id]/page.tsx": "72eaac96a2af",
-        "src/components/WallpaperEngine.tsx": "93291abbaf50"
+        "src/app/view/[id]/page.tsx": "78bd1d58f351",
+        "src/components/WallpaperEngine.tsx": "33c85e564dcb"
       }
     },
     {
@@ -101,7 +101,7 @@
         }
       ],
       "takenAt": {
-        "src/components/widgets/EnvironmentWidget.tsx": "cde3797dcd82"
+        "src/components/widgets/EnvironmentWidget.tsx": "f43dc80e355a"
       }
     },
     {
@@ -125,7 +125,7 @@
       ],
       "element": ".react-grid-item",
       "takenAt": {
-        "src/components/widgets/CalendarWidget.tsx": "16fff306c004"
+        "src/components/widgets/CalendarWidget.tsx": "f6871d96f624"
       }
     },
     {
@@ -269,7 +269,7 @@
       ],
       "element": ".react-grid-item",
       "takenAt": {
-        "src/components/widgets/HomeAssistantWidget.tsx": "b4baf50b38ee"
+        "src/components/widgets/HomeAssistantWidget.tsx": "4098ba14a396"
       }
     },
     {
@@ -293,7 +293,7 @@
       ],
       "element": ".react-grid-item",
       "takenAt": {
-        "src/components/widgets/HANotificationWidget.tsx": "4fec749fff87"
+        "src/components/widgets/HANotificationWidget.tsx": "8fdd89e75f4e"
       }
     },
     {
@@ -341,7 +341,7 @@
       ],
       "element": ".react-grid-item",
       "takenAt": {
-        "src/components/widgets/SensorWidget.tsx": "549c85907dbb"
+        "src/components/widgets/SensorWidget.tsx": "2f1bcfbbaac6"
       }
     },
     {
@@ -437,7 +437,7 @@
       ],
       "element": ".react-grid-item",
       "takenAt": {
-        "src/components/widgets/RssWidget.tsx": "25f2c6c7771f"
+        "src/components/widgets/RssWidget.tsx": "0553b0bc8597"
       }
     },
     {
@@ -485,7 +485,7 @@
       ],
       "element": ".react-grid-item",
       "takenAt": {
-        "src/components/widgets/StatusWidget.tsx": "dac37f9c5c0f"
+        "src/components/widgets/StatusWidget.tsx": "53b46b0cf8ea"
       }
     },
     {
@@ -508,7 +508,7 @@
         }
       ],
       "takenAt": {
-        "src/components/WallpaperEngine.tsx": "93291abbaf50"
+        "src/components/WallpaperEngine.tsx": "33c85e564dcb"
       }
     },
     {
@@ -532,8 +532,8 @@
         }
       ],
       "takenAt": {
-        "src/app/view/[id]/page.tsx": "72eaac96a2af",
-        "src/components/WallpaperEngine.tsx": "93291abbaf50"
+        "src/app/view/[id]/page.tsx": "78bd1d58f351",
+        "src/components/WallpaperEngine.tsx": "33c85e564dcb"
       }
     },
     {
@@ -556,7 +556,7 @@
         }
       ],
       "takenAt": {
-        "src/app/view/[id]/page.tsx": "72eaac96a2af"
+        "src/app/view/[id]/page.tsx": "78bd1d58f351"
       }
     },
     {
@@ -674,7 +674,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/views/[id]/page.tsx": "35d14c1b5056"
+        "src/app/editor/(app)/views/[id]/page.tsx": "00d7b890acdb"
       }
     },
     {
@@ -698,7 +698,7 @@
       ],
       "takenAt": {
         "src/app/editor/_components/AddWidgetModal.tsx": "04f72d84b57d",
-        "src/app/editor/(app)/views/[id]/page.tsx": "35d14c1b5056"
+        "src/app/editor/(app)/views/[id]/page.tsx": "00d7b890acdb"
       }
     },
     {
@@ -1199,7 +1199,7 @@
         }
       ],
       "takenAt": {
-        "src/components/WallpaperEngine.tsx": "93291abbaf50"
+        "src/components/WallpaperEngine.tsx": "33c85e564dcb"
       }
     },
     {
@@ -1219,7 +1219,7 @@
         }
       ],
       "takenAt": {
-        "src/components/WallpaperEngine.tsx": "93291abbaf50"
+        "src/components/WallpaperEngine.tsx": "33c85e564dcb"
       }
     },
     {
@@ -1240,8 +1240,8 @@
         }
       ],
       "takenAt": {
-        "src/components/WallpaperEngine.tsx": "93291abbaf50",
-        "src/app/view/[id]/page.tsx": "72eaac96a2af"
+        "src/components/WallpaperEngine.tsx": "33c85e564dcb",
+        "src/app/view/[id]/page.tsx": "78bd1d58f351"
       }
     },
     {
@@ -1266,7 +1266,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/views/[id]/page.tsx": "35d14c1b5056"
+        "src/app/editor/(app)/views/[id]/page.tsx": "00d7b890acdb"
       }
     },
     {
@@ -1291,7 +1291,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/views/[id]/page.tsx": "35d14c1b5056"
+        "src/app/editor/(app)/views/[id]/page.tsx": "00d7b890acdb"
       }
     },
     {
@@ -1315,7 +1315,7 @@
         }
       ],
       "takenAt": {
-        "src/components/widgets/StatusWidget.tsx": "dac37f9c5c0f"
+        "src/components/widgets/StatusWidget.tsx": "53b46b0cf8ea"
       }
     },
     {
@@ -1339,7 +1339,7 @@
         }
       ],
       "takenAt": {
-        "src/components/widgets/StatusWidget.tsx": "dac37f9c5c0f"
+        "src/components/widgets/StatusWidget.tsx": "53b46b0cf8ea"
       }
     },
     {
