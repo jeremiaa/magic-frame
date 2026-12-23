@@ -161,6 +161,31 @@ step('Home Assistant is away, and somebody edits the rules');
   eq(w.shown, ['dryer'], 'a deleted rule takes its alert along');
 }
 
+step('Home Assistant restarts');
+{
+  // Everything gets a new last_changed, although nobody touched a thing.
+  const restart = (w, first) => {
+    w.forget(id).wait(1);
+    if (first) w.set(id, first).wait(1);
+    return w.set(id, 'on').wait(1);
+  };
+  for (const first of [null, 'unavailable', 'unknown']) {
+    const how = first ? `, ${first} at first` : '';
+    const waved = restart(wall([washer], { [id]: 'off' }).set(id, 'on').wait(1).dismiss().wait(1), first);
+    eq(waved.shown, [], `waved away stays away${how}`);
+    eq(restart(waved, first).reload().wait(5).shown, [], 'also the second time, and after a reload');
+    waved.set(id, 'off').wait(1).set(id, 'on').wait(1);
+    eq([waved.shown, waved.age], [['washer'], 1], 'the next real change is a new alert');
+    eq(restart(wall([washer], { [id]: 'off' }).set(id, 'on').wait(20), first).shown, [], `expired stays expired${how}`);
+  }
+  const up = restart(wall([washer], { [id]: 'off' }).set(id, 'on').wait(5));
+  eq([up.shown, up.age], [['washer'], 7], 'an alert that is up keeps its clock');
+  const gone = wall([washer], { [id]: 'off' }).set(id, 'on').wait(1).dismiss().forget(id).wait(1).set(id, 'off').wait(1);
+  eq(gone.kept, 0, 'off after the restart: done with');
+  const w = wall([washer], { [id]: 'on' }).wait(1).forget(id).poll().poll();
+  eq(w.same, true, 'a long outage does not redraw anything');
+}
+
 step('the list a display kept from an older version');
 {
   const w = wall([washer], { [id]: 'on' }).old({ rule: washer, key: 'alert-0-1', triggerTime: START - 5 * MIN, configIndex: 0, ack: true }).wait(1);

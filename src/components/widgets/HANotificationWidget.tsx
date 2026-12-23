@@ -124,6 +124,9 @@ export default function HANotificationWidget({
     const anyStatusVisible = Object.values(statusVisibleMap).some(Boolean);
 
     const rules: NotificationRule[] = config?.rules || [];
+    // Der Abgleich läuft im Zeitgeber weiter, auch wenn sich nur ein Text ändert.
+    const rulesRef = useRef(rules);
+    rulesRef.current = rules;
     const maxNotifications = config?.maxNotifications || 5;
     const timeFormat: NotifTimeFormat = (config?.timeFormat as NotifTimeFormat) ?? "auto";
     const showTimers: boolean = config?.showTimers !== false;
@@ -167,8 +170,14 @@ export default function HANotificationWidget({
         if (!idsParam) return;
         try {
             const res = await fetch(`/api/ha/state?ids=${idsParam}`);
-            if (!res.ok) throw new Error(await res.text());
-            const data = await res.json();
+            const data = res.ok ? await res.json() : null;
+            // Magic Frame antwortet, Home Assistant nicht: vermutlich ein Neustart.
+            // Erreicht dieser Bildschirm Magic Frame selbst nicht, landet er unten
+            // im catch. Das sagt nichts über Home Assistant.
+            if (!data || Object.keys(data).length === 0) {
+                setPersistedAlerts((prev) => evaluateAlerts(prev, rulesRef.current, {}, Date.now(), mountedAtRef.current));
+            }
+            if (!data) throw new Error(await res.text());
             setStatesDict(data);
             setError("");
         } catch (err: any) {

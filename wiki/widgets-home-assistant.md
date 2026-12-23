@@ -220,6 +220,9 @@ A tile belongs to **one change** in Home Assistant. The washing machine says
 - **The next change is a new tile with a new clock.** The display reads that from
   the time of the last change in Home Assistant, so it notices when the entity
   left the state and came back while the display was asleep.
+- **A restart of Home Assistant is not a change.** What you waved away stays away.
+  Only a display that was off during the restart cannot tell the difference and
+  shows the tile once more.
 - **Without a duration (0 or empty) the tile stays until the state changes**, or,
   with a clear entity, until that one acknowledges it. This is the right setting
   for "the door is open" or "the freezer is warm".

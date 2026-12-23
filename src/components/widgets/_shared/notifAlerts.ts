@@ -13,6 +13,10 @@
  * Bis 1.5.16 wurde eine abgelaufene Meldung gelöscht, obwohl ihr Schalter noch
  * an war. Der nächste Abgleich fünf Sekunden später fand einen Schalter ohne
  * Meldung, hielt ihn für neu und zeigte sie wieder, mit frischer Uhr.
+ *
+ * Die eine Ausnahme: Startet Home Assistant neu, bekommt jede Entität ein neues
+ * `last_changed`, auch wenn niemand etwas geschaltet hat. Deshalb merkt sich die
+ * Meldung in `lost`, dass Home Assistant zwischendurch keine Antwort gab.
  */
 
 export interface AlertRule {
@@ -38,6 +42,8 @@ export interface Alert<R extends AlertRule = AlertRule> {
     ack?: boolean;
     /** Die Dauer ist um, der Auslöser steht aber noch an. */
     expired?: boolean;
+    /** Home Assistant kannte die Entität zuletzt nicht: Neustart oder Ausfall. */
+    lost?: boolean;
 }
 
 type HaState = { state?: unknown; last_changed?: string };
@@ -46,6 +52,7 @@ export const isAlertVisible = (alert: Alert) => !alert.ack && !alert.expired;
 
 const id = (value?: string) => (value ?? "").trim();
 const lower = (value: unknown) => String(value ?? "").toLowerCase();
+const isSilent = (state: unknown) => ["unavailable", "unknown"].includes(lower(state));
 
 /** Zwei Zeitangaben meinen denselben Moment. Fehlt eine, ist nichts bewiesen. */
 function movedOn(from?: string, to?: string): boolean {
@@ -86,9 +93,14 @@ function evaluateRule<R extends AlertRule>(
         alert = undefined;
     }
 
-    // Home Assistant sagt gerade nichts zu dieser Entität. Dann auch nichts ändern.
+    // Home Assistant sagt gerade nichts zu dieser Entität. Dann auch nichts ändern,
+    // nur merken. Manche Entitäten sind nach einem Neustart erst „unavailable“; was
+    // erledigt war, bleibt auch darüber erledigt.
     const trigger = states[entityId];
-    if (!trigger) return alert;
+    const silent = !trigger || (isSilent(trigger.state) && !isSilent(rule.triggerState));
+    if (!trigger || (silent && alert && !isAlertVisible(alert))) {
+        return alert && !alert.lost ? { ...alert, lost: true } : alert;
+    }
 
     // Text, Farbe und Dauer immer aus der heutigen Einstellung.
     if (alert && alert.rule !== rule) alert = { ...alert, rule };
@@ -98,9 +110,12 @@ function evaluateRule<R extends AlertRule>(
     if (alert && isTriggered) {
         // Zwischen zwei Abgleichen aus und wieder an, oder während dieser
         // Bildschirm aus war: Das ist ein neues Umschalten.
-        if (movedOn(alert.changedAt, trigger.last_changed)) alert = undefined;
-        // Gespeichert von einer Version, die sich das noch nicht gemerkt hat.
-        else if (!alert.changedAt && trigger.last_changed) alert = { ...alert, changedAt: trigger.last_changed };
+        // Nach einem Ausfall beweist die neue Zeit nichts, dann gilt sie ab jetzt.
+        if (!alert.lost && movedOn(alert.changedAt, trigger.last_changed)) alert = undefined;
+        // `changedAt` fehlt bei Meldungen einer Version, die sich das noch nicht gemerkt hat.
+        else if (alert.lost || (!alert.changedAt && trigger.last_changed)) {
+            alert = { ...alert, lost: undefined, changedAt: trigger.last_changed ?? alert.changedAt };
+        }
     }
 
     // Erledigt. Der Eintrag bleibt, solange der Auslöser ansteht, sonst käme die
