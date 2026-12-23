@@ -109,6 +109,11 @@ handled specially: Home Assistant has no `lock.toggle`, so the server reads the
 current state and calls `lock.lock` or `lock.unlock` accordingly. Buttons
 (`button.*`, `input_button.*`) get pressed rather than toggled.
 
+A select (`select.*`, `input_select.*`) has nothing to toggle. Tapping it opens
+the list of its options, large enough for a finger. Tap one and Home Assistant
+switches to it. The list closes when you tap beside it, and by itself after a
+minute.
+
 Lights that support brightness or colour, and blinds that report a position, get
 a small round button on the right. It opens a panel for brightness, colour or
 position. Hide it with `hideControlButton` if the screen should be look-only.
@@ -453,6 +458,12 @@ starts hidden and appears on a tap — see
 `{"brightness": 128}`, `{"temperature": 21}`, `{"value": 1}`. Invalid JSON is
 ignored silently and the service is called without it, so check the braces and
 quotes if a service seems to do nothing.
+
+**One button per option of a select:** pick `ha_service`, the select as the
+entity, `select.select_option` as the service (`input_select.select_option` for a
+helper) and `{"option": "Eco"}` as the service data. The option has to be spelled
+exactly as Home Assistant lists it. To choose from all options, put the select in
+an [HA entity](#ha-entity) tile instead.
 
 ### Long press
 

@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { Icon } from './WidgetIcon';
 
 import EntityModal from "./ha/EntityModal";
+import SelectModal from "./ha/SelectModal";
 import Sparkline from "./ha/Sparkline";
 import { useGlassStyle } from "@/lib/ui/glass";
 import { useHaLiveStates } from "@/lib/ha/useHaLiveStates";
@@ -166,15 +167,21 @@ export default function HomeAssistantWidget({ config, onVisibilityChange }: { co
      // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showSparkline, slotIds.join(","), sparklineHours]);
 
-  const handleTap = async (slot: any) => {
-      const action = slot.tapAction || 'toggle';
-      if (action === 'none') return;
+  // Eine Auswahl (select.*, input_select.*) lässt sich nicht umschalten, ein Tipp
+  // öffnet ihre Optionen (#91). Geht nach einer Minute von selbst zu: An der Wand
+  // tippt sonst niemand mehr darauf, und die Ansicht bliebe verdeckt.
+  const [openSelect, setOpenSelect] = useState<string | null>(null);
+  useEffect(() => {
+      if (!openSelect) return;
+      const timer = setTimeout(() => setOpenSelect(null), 60_000);
+      return () => clearTimeout(timer);
+  }, [openSelect]);
+  const optionsOf = (id: string): string[] =>
+      /^(input_)?select\./.test(id) ? (statesDict[id]?.attributes?.options ?? []) : [];
 
-      const targetEntity = action === 'toggle_custom' ? slot.tapActionEntity : slot.id;
-      if (!targetEntity) return;
-
+  const act = async (body: Parameters<typeof haAction>[0]) => {
       try {
-         await haAction({ entityId: targetEntity, service: 'toggle' });
+         await haAction(body);
          // Refresh nach kurzer Pause, damit HA den State angewandt hat.
          setTimeout(() => {
             fetch(`/api/ha/state?ids=${idsParam}`)
@@ -185,6 +192,20 @@ export default function HomeAssistantWidget({ config, onVisibilityChange }: { co
       } catch (e) {
          console.error("Tap action failed", e);
       }
+  };
+
+  const handleTap = async (slot: any) => {
+      const action = slot.tapAction || 'toggle';
+      if (action === 'none') return;
+
+      if (action === 'toggle' && optionsOf(slot.id).length > 0) {
+         setOpenSelect(slot.id);
+         return;
+      }
+
+      const targetEntity = action === 'toggle_custom' ? slot.tapActionEntity : slot.id;
+      if (!targetEntity) return;
+      await act({ entityId: targetEntity, service: 'toggle' });
   };
 
   const visibleCount = slots.filter(slot => {
@@ -439,9 +460,26 @@ export default function HomeAssistantWidget({ config, onVisibilityChange }: { co
                      )} />
                    </button>
                 )}
+                {isTappable && optionsOf(slot.id).length > 0 && !config?.hideControlButton && (
+                   <Icon icon="lucide:chevrons-up-down" className={`shrink-0 mr-[0.6em] ${isLight ? 'text-black/50' : 'text-white/50'}`} />
+                )}
              </div>
           );
        })}
+
+       {openSelect && optionsOf(openSelect).length > 0 && (
+           <SelectModal
+               title={String(slots.find(s => s.id === openSelect)?.label || '').trim() || statesDict[openSelect].attributes?.friendly_name || openSelect}
+               options={optionsOf(openSelect)}
+               current={statesDict[openSelect].state}
+               isLight={glass.isLight}
+               onSelect={(option) => {
+                   setOpenSelect(null);
+                   void act({ entityId: openSelect, domain: openSelect.split('.')[0], service: 'select_option', data: { option } });
+               }}
+               onClose={() => setOpenSelect(null)}
+           />
+       )}
        
        {openColorModal && statesDict[openColorModal] && (
            <EntityModal 
