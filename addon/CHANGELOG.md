@@ -14,6 +14,22 @@ scripts/check-wiki.mjs prüft, dass die Version aus package.json hier steht.
 
 What each version changes, in short. The full notes are on the [releases page](https://github.com/jeremiaa/magic-frame/releases).
 
+## 1.5.17
+
+- **New: a Web page tile** that shows any page on a view, a Google Calendar embed for example. By @sth2258.
+- New iCloud links (`photos.icloud.com/shared/album/…`) work as a wallpaper source. By @jayhickey.
+- Calendars can carry an icon and a legend, and the list shows up to 100 events or all of them.
+- Tapping a select in Home Assistant opens its options, and times from Home Assistant are readable: "tomorrow 06:30" instead of a UTC timestamp.
+- When Home Assistant stops answering, Magic Frame notices, reconnects by itself, and says so on the display after a minute and a half.
+- A notification whose time is up stays away. Before, it came back after five seconds.
+- The Status card follows the font size and takes more than four details.
+- Several picture addresses play as a slideshow, and the source called "Unsplash" now says what it is. Its pictures no longer stay black.
+- Photos edited in Immich show the way they were edited.
+- Opening and saving a view in the editor no longer wipes tiles that a script or an agent created without a font size.
+- The last row meets the bottom edge on edge-to-edge displays. By @sth2258.
+
+[Full notes for 1.5.17](https://github.com/jeremiaa/magic-frame/releases/tag/v1.5.17)
+
 ## 1.5.16
 
 - **New: Christmas and New Year**, off until you switch it on in a view's settings. Snow, a festive border and fireworks on New Year's Eve, with a countdown to midnight if you like. The tiles stay in front and taps go through. By default it only runs from the first Sunday of Advent to 6 January.
