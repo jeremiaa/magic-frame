@@ -34,7 +34,7 @@ Pick the source at the top of the **Quelle** tab.
 | `url` | Feste Bild-URL | One fixed picture from a web address. It never changes. |
 | `webdav` | Lokaler NAS Ordner (WebDAV) | A folder on your own NAS, over WebDAV. |
 | `immich` | Immich API (Album) | Your own [Immich](immich.md) photo library — an album, your favourites, your memories, or everyone tagged as a particular person. |
-| `icloud` | iCloud Shared Album | Photos from a public iCloud Shared Album link. The album owner must enable **Public Website** in the album's Share settings. |
+| `icloud` | iCloud Shared Album | Photos from a public iCloud Shared Album link. The album owner must enable **Anyone with the Link** (or **Public Website** on older albums) in the album's Share settings. |
 | `unsplash` | Unsplash (Dynamisch via Suchbegriff) | Despite the name, this does not use Unsplash. It asks an image-generation service on the internet (`image.pollinations.ai`) for 20 pictures built from your search words. It is the one source that needs the internet and sends your search words off the machine. |
 
 ### Immich
@@ -73,17 +73,22 @@ Immich's own **preview** rendition, not the original file — that is what keeps
 ### An iCloud Shared Album
 
 1. In Apple Photos, open the shared album's sharing settings and enable
-   **Public Website**. This creates a public link that anyone who has it can
-   view; Magic Frame does not sign in to an Apple Account.
+   **Anyone with the Link** (called **Public Website** on older albums). This
+   creates a public link that anyone who has it can view; Magic Frame does not
+   sign in to an Apple Account.
 2. Copy the shared album link and choose **iCloud Shared Album** as the source.
-3. Paste the full `https://www.icloud.com/sharedalbum/...` link, including its
-   fragment after `#`, and save the view.
+3. Paste the full link — either the newer
+   `https://photos.icloud.com/shared/album/...` format or the older
+   `https://www.icloud.com/sharedalbum/#...` format (including its fragment
+   after `#`) — and save the view.
 
 Magic Frame reads the album's public photo stream through Apple's shared-album
-service and proxies photos to the displays. Up to 1500 photos are shuffled for
-each playlist. Shared Album links use Apple's public web service, which Apple
-can change; private albums and revoked links cannot be loaded. Photos remain
-hosted by Apple, and normal Shared Album limits and image quality apply.
+service (CloudKit for `photos.icloud.com/shared/album/...` links, sharedstreams
+for legacy `#...` links) and proxies photos to the displays. Up to 1500 photos
+are shuffled for each playlist. Shared Album links use Apple's public web
+service, which Apple can change; private albums and revoked links cannot be
+loaded. Photos remain hosted by Apple, and normal Shared Album limits and image
+quality apply.
 
 ### A WebDAV folder
 
