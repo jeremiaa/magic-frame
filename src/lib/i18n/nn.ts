@@ -2011,8 +2011,6 @@ export const NN: Record<string, string> = {
   "Detail-Entitäten": "Detalj-entitetar",
   "Label": "Merkelapp",
   "Detail hinzufügen": "Legg til detalj",
-  "Live-Werte wie Ladestand oder Restzeit, mit optionalem Label.":
-    "Live-verdiar som ladenivå eller attverande tid, med valfri merkelapp.",
   "Fortschritt (0–100, optional)": "Framdrift (0–100, valfritt)",
   "Zeigt einen Balken — Ladestand, Druck-Fortschritt …": "Viser ei linje — ladenivå, utskriftsframdrift …",
   "Zustand anzeigen": "Vis tilstand",
@@ -2365,4 +2363,6 @@ export const NN: Record<string, string> = {
   "Home Assistant lehnt seit {time} den Token ab.": "Home Assistant har avvist tokenet sidan {time}.",
   "Home Assistant ist seit {time} nicht erreichbar.": "Home Assistant har ikkje vore tilgjengeleg sidan {time}.",
   "Nach Ablauf bleibt die Meldung weg, bis der Trigger neu auslöst. Bei 0 Minuten bleibt sie, bis der Status wechselt.": "Når tida er ute, blir varselet borte til utløysaren slår inn på nytt. Med 0 minutt står det til tilstanden endrar seg.",
+  "Live-Werte wie Ladestand oder Restzeit, mit optionalem Label. Sind es viele, wird die Schrift kleiner, bis alles hineinpasst.": "Live-verdiar som ladenivå eller attverande tid, med valfri merkelapp. Er det mange, blir skrifta mindre til alt får plass.",
+  "Bei 100 % richtet sich die Schrift nach der Kachel. Weniger macht Platz für mehr Text, mehr macht ihn aus der Ferne lesbar.": "Ved 100 % følgjer teksten storleiken på flisa. Mindre gir plass til meir tekst, meir gjer han lesbar på avstand.",
 };

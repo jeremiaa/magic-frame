@@ -155,6 +155,10 @@ HA entity tile and the notifications are the exception — they scale with the
 tile's width.) If the text looks wrong after switching it on, the tile needs a
 different shape, not a different number.
 
+The [Status card and the single RSS article](widgets-media.md) always size their
+text from the tile. On those two the slider shows a percentage, and 100 % is the
+size they pick themselves.
+
 ### Font
 
 **Familie** (Family) offers Geist (the default), Inter, Roboto, Montserrat, SF

@@ -5,6 +5,7 @@ import { Copy, Trash2, X, LayoutGrid, Type, SlidersHorizontal } from "lucide-rea
 import type { WidgetLayoutItem } from "../_types";
 import { widgetTitle, isAutoDefaultLabel } from "../_types";
 import { useT } from "@/lib/i18n/LocaleProvider";
+import { ownTextFactor, sizesOwnText } from "@/lib/ui/own-text-size";
 import { cameraFullscreenEnabled, cameraFullscreenWrites } from "@/lib/widgets/camera-fullscreen";
 import CollapsibleSection from "./CollapsibleSection";
 import { accentFor, widgetIconFor } from "./widget-visuals";
@@ -441,30 +442,37 @@ function LayoutTab({
 
 function TextTab({ activeWidget, updateConfig }: InspectorPanelProps) {
   const t = useT();
+  const ownSize = sizesOwnText(activeWidget.type, activeWidget.config);
   return (
     <div className="space-y-6">
       <div>
         <SectionHeader title="Größe" />
         <Field
-          label={activeWidget.config?.responsiveText ? "Responsive-Faktor" : "Basis-Schriftgröße"}
-          value={`${activeWidget.config?.fontSize || 20}${activeWidget.config?.responsiveText ? "%" : "px"}`}
+          label={ownSize ? "Schriftgröße" : activeWidget.config?.responsiveText ? "Responsive-Faktor" : "Basis-Schriftgröße"}
+          value={ownSize ? `${Math.round(ownTextFactor(activeWidget.config) * 100)}%` : `${activeWidget.config?.fontSize || 20}${activeWidget.config?.responsiveText ? "%" : "px"}`}
           accent="text-green-300"
         >
           <input
             type="range"
             min="8"
-            max="150"
+            max={ownSize ? "60" : "150"}
             value={activeWidget.config?.fontSize || 20}
             onChange={(e) => updateConfig(activeWidget.i, "fontSize", parseInt(e.target.value))}
             className="w-full h-2 rounded-lg cursor-pointer accent-green-500 bg-[var(--mf-elev)]/10"
           />
         </Field>
-        <Toggle
-          label="Responsive Auto-Scale (cqmin)"
-          checked={activeWidget.config?.responsiveText ?? false}
-          onChange={(v) => updateConfig(activeWidget.i, "responsiveText", v)}
-          accent="green"
-        />
+        {ownSize ? (
+          <p className="text-[11px] text-[var(--mf-fg)]/40 mt-2 leading-relaxed">
+            {t("Bei 100 % richtet sich die Schrift nach der Kachel. Weniger macht Platz für mehr Text, mehr macht ihn aus der Ferne lesbar.")}
+          </p>
+        ) : (
+          <Toggle
+            label="Responsive Auto-Scale (cqmin)"
+            checked={activeWidget.config?.responsiveText ?? false}
+            onChange={(v) => updateConfig(activeWidget.i, "responsiveText", v)}
+            accent="green"
+          />
+        )}
       </div>
 
       <div>

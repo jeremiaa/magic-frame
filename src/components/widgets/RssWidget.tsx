@@ -5,6 +5,7 @@ import { Rss } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useT, useLocale } from "@/lib/i18n/LocaleProvider";
 import { intlDateLocale } from "@/lib/i18n/locales";
+import { ownTextFactor } from "@/lib/ui/own-text-size";
 
 type RssItem = { title: string; link: string; date: string | null; image: string | null; summary?: string | null; source?: string };
 
@@ -295,7 +296,7 @@ export default function RssWidget({ config }: { config?: any }) {
     // Teaser-Zeilen reinpassen — konservativ, damit nichts überläuft.
     const H = box.h || 200;
     const W = box.w || 600;
-    const fs = Math.max(13, Math.min(H * 0.13, 30));
+    const fs = Math.max(8, Math.max(13, Math.min(H * 0.13, 30)) * ownTextFactor(config));
     const qrPx = Math.round(Math.min(H * 0.66, W * 0.22, 150));
     const qrOn = showQr && Boolean(it.link) && qrPx >= 60 && W >= 300;
     // Teaser-Zeilen: fester Wert aus Config, sonst aus der Kachelhöhe gemessen.

@@ -91,7 +91,7 @@ widget fills its tile edge to edge and nothing behind it could ever be seen.
 
 | Setting | What it does |
 | --- | --- |
-| `fontSize` | The base text size, 8–150. Default 20. With `responsiveText` off this is pixels; with it on it is a percentage factor. |
+| `fontSize` | The base text size, 8–150. Default 20. With `responsiveText` off this is pixels; with it on it is a percentage factor. The [Status card and the single RSS article](widgets-media.md) size their text from the tile: there 20 means 100 %, 30 means 150 %. |
 | `responsiveText` | Scale the text with the tile instead of fixing it in pixels. Turn it on for any tile you might resize later, or that has to look right on both a 10-inch tablet and a 40-inch monitor. |
 | `fontFamily` | Geist (the default), Inter, Roboto, Montserrat, SF Pro, Playfair, Lato, Oswald or Outfit. |
 | `fontWeight` | 100 Thin, 300 Light (the default), 400 Regular, 500 Medium, 700 Bold or 900 Black. |

@@ -184,7 +184,7 @@ const SOLO = {
     statusEntity: 'sensor.vacuum_status', label: 'Robot vacuum', statusLayout: 'stack',
     imageMode: 'entity', imageEntity: 'sensor.vacuum_status', imageStyle: 'free', imageScale: 92, artworkAsTileBg: false,
     progressEntity: 'sensor.vacuum_battery', progressStyle: 'ring', progressShowPercent: true,
-    statusAccent: '#22c55e', showState: true, fontSize: 12,
+    statusAccent: '#22c55e', showState: true, fontSize: 20,
     statusDetails: [
       { entity: 'sensor.vacuum_room', label: 'Room' },
       { entity: 'sensor.vacuum_area', label: 'Done' },
@@ -196,7 +196,7 @@ const SOLO = {
     statusStates: 'Running,Finished', alertStates: 'Finished', alertPulse: true, alertRing: true,
     imageMode: 'entity', imageEntity: 'sensor.washer_status', imageStyle: 'free', imageScale: 130, artworkAsTileBg: true,
     progressEntity: 'sensor.washer_progress', progressStyle: 'bar', progressShowPercent: true,
-    statusAccent: '#f43f5e', showState: true, fontSize: 12,
+    statusAccent: '#f43f5e', showState: true, fontSize: 20,
     statusDetails: [
       { entity: 'sensor.washer_programme', label: 'Programme' },
       { entity: 'sensor.washer_done_at', label: 'Finished at' },
@@ -212,7 +212,7 @@ const SOLO = {
   'w-media-vinyl': ['MediaPlayerWidget.tsx', { entityId: 'media_player.bedroom', layout: 'row', coverCorners: 'circle', vinylSpin: true, artworkAsTileBg: true, bgBlur: 26, bgDarken: 45, accentColor: '#38bdf8', showProgress: true, fontSize: 13 }, [15, 8]],
   'w-qr': ['QrWidget.tsx', { mode: 'wifi', wifiSsid: 'Guest', wifiPassword: 'welcome-friend', wifiEncryption: 'WPA', caption: 'Guest Wi-Fi' }, [8, 9]],
   // RSS calls the list `feeds` and the cap `limit` — not url/maxItems.
-  'w-rss': ['RssWidget.tsx', { feeds: [`${NEWS}/news.xml`], rssMode: 'rotate', limit: 6, showSource: true, showDate: true, showImage: true, fontSize: 13 }, [14, 10]],
+  'w-rss': ['RssWidget.tsx', { feeds: [`${NEWS}/news.xml`], rssMode: 'rotate', limit: 6, showSource: true, showDate: true, showImage: true, fontSize: 20 }, [14, 10]],
   'w-image-blur': ['ImageWidget.tsx', { immichSource: 'global', immichAlbumId: 'alb-family', fit: 'blur', intervalSec: 45 }, [15, 8]],
   'w-messages': ['MessagesWidget.tsx', {}, [12, 7]],
   'w-shopping': ['ShoppingListWidget.tsx', { source: 'local' }, [9, 10]],
@@ -223,7 +223,7 @@ const SOLO = {
     statusEntity: 'sensor.car_status', label: 'Car', statusLayout: 'bar',
     imageMode: 'entity', imageEntity: 'sensor.car_status', imageStyle: 'free', imageScale: 130, artworkAsTileBg: true,
     progressEntity: 'sensor.car_battery', progressStyle: 'bar', progressShowPercent: true,
-    statusAccent: '#38bdf8', showState: true, fontSize: 12,
+    statusAccent: '#38bdf8', showState: true, fontSize: 20,
     // Der Slot heisst `entity`, nicht `entityId`.
     statusDetails: [
       { entity: 'sensor.car_battery', label: 'Battery' },

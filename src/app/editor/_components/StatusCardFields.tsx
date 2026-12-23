@@ -228,14 +228,12 @@ export default function StatusCardFields({ value, set }: {
               </button>
             </div>
           ))}
-          {details.length < 4 && (
-            <button onClick={() => set("statusDetails", [...details, { entity: "", label: "" }])}
-              className="text-xs font-medium text-sky-400 hover:text-sky-300 transition-colors py-1">
-              + {t("Detail hinzufügen")}
-            </button>
-          )}
+          <button onClick={() => set("statusDetails", [...details, { entity: "", label: "" }])}
+            className="text-xs font-medium text-sky-400 hover:text-sky-300 transition-colors py-1">
+            + {t("Detail hinzufügen")}
+          </button>
         </div>
-        <p className="text-[10px] text-[var(--mf-fg)]/40 mt-1 px-1">{t("Live-Werte wie Ladestand oder Restzeit, mit optionalem Label.")}</p>
+        <p className="text-[10px] text-[var(--mf-fg)]/40 mt-1 px-1">{t("Live-Werte wie Ladestand oder Restzeit, mit optionalem Label. Sind es viele, wird die Schrift kleiner, bis alles hineinpasst.")}</p>
       </div>
 
       {/* Tipp-Aktion */}

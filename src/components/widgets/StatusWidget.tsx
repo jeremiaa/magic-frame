@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./WidgetIcon";
 import { Activity } from "lucide-react";
 import { useHaLiveStates } from "@/lib/ha/useHaLiveStates";
 import { useGlassStyle } from "@/lib/ui/glass";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { haAction } from "@/lib/ha/action-client";
+import { ownTextFactor } from "@/lib/ui/own-text-size";
 
 // Status-Karte: "Gerät X macht gerade was" — Auto lädt, Drucker druckt,
 // Toniebox spielt. Bild aus jeder Entität mit entity_picture (über den
@@ -19,6 +20,9 @@ import { haAction } from "@/lib/ha/action-client";
 const INACTIVE_STATES = new Set(["off", "idle", "unavailable", "unknown", "standby", "none", ""]);
 
 type Detail = { entity?: string; label?: string };
+
+// Kleiner als so (in px) wird die Schrift nicht, nur damit alles hineinpasst.
+const MIN_FIT_PX = 11;
 
 // Freigestellte PNGs haben oft dicke unsichtbare Ränder — die drücken Layout
 // und Größen-Regler weg. Einmalig per Canvas die Bounding-Box der sichtbaren
@@ -204,6 +208,28 @@ export default function StatusWidget({ config, onVisibilityChange }: {
     return () => window.removeEventListener("resize", measure);
   }, []);
 
+  // ── Passt alles hinein? Mit vielen Details oder in einer flachen Kachel nicht
+  // von selbst. Solange die Schriftgröße auf 100 % steht, wird die Schrift dann
+  // schrittweise kleiner, noch vor dem Zeichnen, also ohne Flackern. Wieder größer
+  // wird sie erst bei einer anderen Kachelgröße oder Einstellung: Live-Werte ändern
+  // ihre Breite laufend, und die Schrift darf nicht mit ihnen atmen. ──
+  const fitRef = useRef<HTMLDivElement>(null);
+  const [shrink, setShrink] = useState(1);
+  const textFactor = ownTextFactor(config);
+  const autoFs = Math.max(13, Math.min((box.h || 120) * (layout === "bar" ? 0.15 : 0.105), 26));
+  const fs = textFactor === 1 ? Math.max(MIN_FIT_PX, autoFs * shrink) : Math.max(8, autoFs * textFactor);
+  const fitFor = `${box.w}×${box.h} ${JSON.stringify(config ?? {})}`;
+  useLayoutEffect(() => { setShrink(1); }, [fitFor]);
+  useLayoutEffect(() => {
+    const card = boxRef.current;
+    const content = fitRef.current;
+    if (!card || !content || textFactor !== 1 || autoFs * shrink <= MIN_FIT_PX) return;
+    // Gestapelt gehört der obere Teil dem Bild, sonst drückte der Text es weg.
+    // Was gerade so passt, bleibt groß. Wird verkleinert, dann mit etwas Rand.
+    const room = layout === "stack" ? card.clientHeight * 0.6 : card.clientHeight - (shrink < 1 ? fs * 0.8 : 0);
+    if (content.offsetHeight > room) setShrink((s) => s * 0.92);
+  });
+
   // ── Bild: Entität → Proxy (Cache-Bust bei Änderung), /local/… → www-Proxy ──
   const imgState = imageMode === "entity" && imageEntity ? live.states[imageEntity] : null;
   const picAttr: string = imgState?.attributes?.entity_picture || imgState?.attributes?.entity_picture_local || "";
@@ -234,9 +260,6 @@ export default function StatusWidget({ config, onVisibilityChange }: {
   // die Kachel aus). Eingebettet klappt der Host die Karte über die Höhe zu —
   // `rendered` hält den Inhalt, bis Frist + Klapp-Animation durch sind.
   if (!rendered) return <div ref={boxRef} className="w-full h-full" />;
-
-  const H = box.h || 120;
-  const fs = Math.max(13, Math.min((layout === "bar" ? H * 0.15 : H * 0.105), 26));
 
   const title: string = (config?.label || "").trim() || state?.attributes?.friendly_name || statusEntity;
   const stateText: string = state?.attributes?.status_text || state?.state || "";
@@ -350,7 +373,7 @@ export default function StatusWidget({ config, onVisibilityChange }: {
   const inner = layout === "bar" ? (
     <div className="relative w-full h-full flex items-center gap-[0.8em] px-[0.75em]" style={{ paddingBottom: showBar ? "0.55em" : undefined }}>
       {mediaEl(2.9 * imgScale)}
-      <div className="min-w-0 flex-1 flex flex-col justify-center gap-[0.22em] overflow-hidden">
+      <div ref={fitRef} className="min-w-0 flex-1 flex flex-col justify-center gap-[0.22em] overflow-hidden">
         {titleRow(false)}
         {chipsRow(false)}
       </div>
@@ -366,7 +389,7 @@ export default function StatusWidget({ config, onVisibilityChange }: {
           ) : null
         ) : mediaEl(4.6 * imgScale)}
       </div>
-      <div className="shrink-0 flex items-center gap-[0.7em] pt-[0.5em]">
+      <div ref={fitRef} className="shrink-0 flex items-center gap-[0.7em] pt-[0.5em]">
         <div className="min-w-0 flex-1 flex flex-col gap-[0.22em]">
           {titleRow(false)}
           {chipsRow(false)}
@@ -375,13 +398,15 @@ export default function StatusWidget({ config, onVisibilityChange }: {
       </div>
     </div>
   ) : (
-    <div className="relative w-full h-full flex flex-col items-center justify-center gap-[0.4em] px-[0.9em]" style={{ paddingBottom: showBar ? "0.9em" : undefined }}>
-      {mediaEl(3.6 * imgScale)}
-      <div className="flex flex-col gap-[0.22em] items-center min-w-0 max-w-full">
-        {titleRow(true)}
-        {chipsRow(true)}
+    <div className="relative w-full h-full flex flex-col items-center justify-center px-[0.9em]" style={{ paddingBottom: showBar ? "0.9em" : undefined }}>
+      <div ref={fitRef} className="shrink-0 flex flex-col items-center gap-[0.4em] min-w-0 max-w-full">
+        {mediaEl(3.6 * imgScale)}
+        <div className="flex flex-col gap-[0.22em] items-center min-w-0 max-w-full">
+          {titleRow(true)}
+          {chipsRow(true)}
+        </div>
+        {ringEl(2.2)}
       </div>
-      {ringEl(2.2)}
     </div>
   );
 

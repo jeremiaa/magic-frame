@@ -2029,8 +2029,6 @@ export const EN: Record<string, string> = {
   "Detail-Entitäten": "Detail entities",
   "Label": "Label",
   "Detail hinzufügen": "Add detail",
-  "Live-Werte wie Ladestand oder Restzeit, mit optionalem Label.":
-    "Live values like charge level or time remaining, with an optional label.",
   "Fortschritt (0–100, optional)": "Progress (0–100, optional)",
   "Zeigt einen Balken — Ladestand, Druck-Fortschritt …": "Shows a bar — charge level, print progress …",
   "Zustand anzeigen": "Show state",
@@ -2409,4 +2407,6 @@ export const EN: Record<string, string> = {
   "Home Assistant lehnt seit {time} den Token ab.": "Home Assistant has been rejecting the token since {time}.",
   "Home Assistant ist seit {time} nicht erreichbar.": "Home Assistant has not been reachable since {time}.",
   "Nach Ablauf bleibt die Meldung weg, bis der Trigger neu auslöst. Bei 0 Minuten bleibt sie, bis der Status wechselt.": "Once the time is up, the alert stays away until the trigger fires again. With 0 minutes it stays until the state changes.",
+  "Live-Werte wie Ladestand oder Restzeit, mit optionalem Label. Sind es viele, wird die Schrift kleiner, bis alles hineinpasst.": "Live values like charge level or time remaining, with an optional label. If there are many, the text gets smaller until everything fits.",
+  "Bei 100 % richtet sich die Schrift nach der Kachel. Weniger macht Platz für mehr Text, mehr macht ihn aus der Ferne lesbar.": "At 100 % the text follows the size of the tile. Less makes room for more text, more makes it readable from a distance.",
 };

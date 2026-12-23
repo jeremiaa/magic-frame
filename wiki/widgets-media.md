@@ -201,6 +201,10 @@ a phone without turning the display into a web browser.
 In `rotate` mode you can also **swipe** between articles, which restarts the
 timer.
 
+A single article works out its text size from the height of the tile, and
+`Schriftgröße` (Font size) on the **Text & Farbe** tab is a percentage of that.
+The list uses the font size as it is, in pixels.
+
 Feeds are fetched and parsed on the server through `/api/rss` — browsers cannot
 load a foreign feed directly — and cached there for 10 minutes. The widget
 reloads every 10 minutes, and again when the screen wakes up, so a monitor that
@@ -287,8 +291,8 @@ machine is running or done is a card nobody checks. `alertStates` is what makes
    saying *right now* with a "click to apply" chip, so you do not have to guess
    between `on` and `charging`.
 4. Choose where the picture comes from under **Image** (`Bild`).
-5. Optionally add up to four **detail entities** — battery level, remaining time
-   — each with a short label.
+5. Optionally add **detail entities** — battery level, remaining time — each
+   with a short label. As many as you like: the text gets smaller until they fit.
 6. Turn on **Show even without an event** while you are building, so the card
    does not vanish every time you look away.
 
@@ -313,7 +317,7 @@ devices. Note that a `binary_sensor` only ever reports `on` and `off` — never
 | `imageScale` | 100 % | 50–200 %. |
 | `icon` | — | The icon, used in `icon` mode and as the fallback when no picture loads. |
 | `label` | entity name | The card's title. |
-| `statusDetails` | — | Up to four extra entities with labels, shown as live values. |
+| `statusDetails` | — | Extra entities with labels, shown as live values. |
 | `tapEntity` | — | Tapping the card triggers this entity — press a button, flip a switch, run a script. Acknowledging the laundry at the card itself. |
 | `progressEntity` | — | An entity reporting 0–100. |
 | `progressStyle` | `bar` | `bar` along the bottom or `ring` on the right. |
@@ -323,6 +327,12 @@ devices. Note that a `binary_sensor` only ever reports `on` and `off` — never
 | `bgBlur`, `bgZoom` | 16 px, 120 % | How blurred, and how far that background is enlarged to fill the card. |
 | `statusAccent` | `#0ea5e9` | The card's accent colour. |
 | `alwaysShow` | off | Keep the card visible even when nothing is happening. |
+
+**The card works out its text size from the height of the tile.** `Schriftgröße`
+(Font size) on the **Text & Farbe** tab is a percentage of that. At 100 % the text
+also shrinks by itself when the details need more room than the tile has. Any other
+value is taken as you set it: less leaves room for more details, more is easier to
+read from across the room.
 
 A cut-out PNG usually carries a wide transparent margin, which would leave the
 image looking small and off-centre. **Transparent edges are trimmed

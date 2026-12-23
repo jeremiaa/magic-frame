@@ -331,9 +331,14 @@ export interface WallpaperConfig {
  * Eine Überschrift (#69) ist breit, flach und hat keinen Kasten: käme sie als
  * graues Rechteck in Uhrengröße, wäre der erste Handgriff jedes Nutzers, sie
  * flach zu ziehen und den Hintergrund abzuschalten.
+ *
+ * Status-Karte und Media Player zeichnen ihre Karte selbst. Mit Hintergrund
+ * steckte sie klein in einem zweiten Kasten (#138).
  */
 export const WIDGET_DEFAULT_SIZE: Record<string, { w: number; h: number; bgOpacity?: number }> = {
   "TextWidget.tsx": { w: 10, h: 2, bgOpacity: 0 },
+  "StatusWidget.tsx": { w: 8, h: 4, bgOpacity: 0 },
+  "MediaPlayerWidget.tsx": { w: 8, h: 4, bgOpacity: 0 },
 };
 
 export const WIDGET_DEFAULT_LABEL: Record<string, string> = {
