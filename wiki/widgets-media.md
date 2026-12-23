@@ -1,13 +1,13 @@
 # Media and photo widgets
 
-Five widgets that put something to look at on the screen: the **Image** widget
+Six widgets that put something to look at on the screen: the **Image** widget
 (`ImageWidget.tsx`), the **Media Player** (`MediaPlayerWidget.tsx`), the **RSS
-Feed** (`RssWidget.tsx`), the **QR Code** (`QrWidget.tsx`) and the **Status**
-card (`StatusWidget.tsx`).
+Feed** (`RssWidget.tsx`), the **QR Code** (`QrWidget.tsx`), the **Status**
+card (`StatusWidget.tsx`) and the **Web page** (`WebPageWidget.tsx`).
 
-All five have the shared settings — font, colour, shadow, hiding rules —
+All six have the shared settings — font, colour, shadow, hiding rules —
 described once in [Widgets](widgets.md). This page covers only what is specific
-to these five.
+to these six.
 
 ## Image
 
@@ -339,3 +339,41 @@ The same Status card can also live inside the
 whole list of them and each appears as its event starts. The fields are
 identical; the difference is only whether it is its own tile or a card in a
 stack.
+
+## Web page
+
+Another web page inside a tile: a Google Calendar with its own colours, a Home
+Assistant dashboard, a status page. The page is loaded in an iframe straight
+from the display's browser.
+
+### Setting it up
+
+1. Add a **Web page** (`Webseite`) widget.
+2. Paste the page's address into **Address** (`Adresse`). A whole embed snippet
+   — `<iframe src="…" …></iframe>`, as Google Calendar hands out under
+   *Settings → Integrate calendar → Embed code* — works too; it is cut down to
+   its address as you paste.
+3. Use **Zoom** to fit it: below 100 % shows more of the page in the tile, above
+   100 % makes everything bigger.
+
+### Options
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `url` | — | The page. Only `http://` and `https://` addresses are loaded. |
+| `zoom` | 100 % | 25–200 % in the editor (up to 300 % via the API). The page is laid out at the tile size divided by the zoom, then scaled to fit. |
+| `refreshMinutes` | never | Reload every 5, 15, 30, 60 or 360 minutes, for pages that do not update themselves. |
+| `darkMode` | off | Inverts the page so a white page matches a dark display. Hues stay recognisable (blue stays blue); photos look odd. |
+| `interactive` | off | Off, taps never reach the page, so nobody navigates away on a wall screen. On, the page can be scrolled and clicked. |
+| `hideGoogleFooter` | off | Only offered for Google Calendar embed links. Crops the "+ Google Calendar" link and logo strip off the bottom of the calendar. |
+
+**Many sites refuse to be embedded and the tile stays blank** — Google Search,
+most news sites, most pages behind a login. That is the site's choice (the
+`X-Frame-Options` or `frame-ancestors` header) and the display cannot override
+it. Pages built to be embedded, like a Google Calendar embed, work.
+
+**A private Google Calendar only shows to a browser signed in to a Google account
+that can see it.** On a kiosk that means signing the display's browser in to
+Google once, or making the calendar public. The embed then shows each
+calendar's colour, set with a `color=` parameter per calendar in the embed
+address.

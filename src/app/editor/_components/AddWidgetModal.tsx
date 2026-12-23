@@ -82,6 +82,10 @@ export default function AddWidgetModal({ onClose, addWidget }: AddWidgetModalPro
                 <div className="text-3xl mb-2 text-blue-400">🏫</div>
                 <div className="font-bold text-[var(--mf-fg)]">{t("Schulrotation")}</div>
              </button>
+             <button onClick={() => addWidget("WebPageWidget.tsx")} className="bg-[var(--mf-elev)]/5 hover:bg-slate-500/10 border border-[var(--mf-bdr)]/10 hover:border-slate-500/30 rounded-xl p-4 text-center transition-colors">
+                <div className="text-3xl mb-2 text-slate-400">🌐</div>
+                <div className="font-bold text-[var(--mf-fg)]">{t("Webseite")}</div>
+             </button>
              {/* Die vier Familien-Karten fehlten hier komplett. Der Editor am
                  Rechner hat sie in seiner Palette, dieses Fenster ist der
                  Wähler des Handy-Editors — auf dem Handy waren Timer,

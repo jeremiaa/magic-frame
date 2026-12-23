@@ -31,6 +31,7 @@ import QrInspector from "../_inspectors/QrInspector";
 import StatusInspector from "../_inspectors/StatusInspector";
 import TextInspector from "../_inspectors/TextInspector";
 import SchoolRotationInspector from "../_inspectors/SchoolRotationInspector";
+import WebPageInspector from "../_inspectors/WebPageInspector";
 import CustomModuleInspector from "../_inspectors/CustomModuleInspector";
 import HAEntityInput from "./HAEntityInput";
 
@@ -677,6 +678,9 @@ function ContentTab(props: InspectorPanelProps) {
       )}
       {activeWidget.type === "SchoolRotationWidget.tsx" && (
         <SchoolRotationInspector widget={activeWidget} updateConfig={updateConfig} />
+      )}
+      {activeWidget.type === "WebPageWidget.tsx" && (
+        <WebPageInspector widget={activeWidget} updateConfig={updateConfig} />
       )}
       {activeWidget.type.startsWith("custom:") && (
         <CustomModuleInspector widget={activeWidget} updateConfig={updateConfig} />
