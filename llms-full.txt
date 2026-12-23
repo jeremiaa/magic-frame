@@ -2543,6 +2543,7 @@ A token that Home Assistant rejects is sent only once. Home Assistant counts
 every try as a failed login and can lock the server out for it. The display then
 reads *Home Assistant has been rejecting the token since …* — enter a new token
 on the Integrations page and the displays connect right away, without a restart.
+If the old one is valid again, enter it once more: that makes one new try.
 
 **This is why Magic Frame runs as one instance and cannot be scaled to two.**
 The entity cache and the WebSocket live in the memory of a single process. A
@@ -4423,6 +4424,9 @@ A tile belongs to **one change** in Home Assistant. The washing machine says
 - **The next change is a new tile with a new clock.** The display reads that from
   the time of the last change in Home Assistant, so it notices when the entity
   left the state and came back while the display was asleep.
+- **A restart of Home Assistant is not a change.** What you waved away stays away.
+  Only a display that was off during the restart cannot tell the difference and
+  shows the tile once more.
 - **Without a duration (0 or empty) the tile stays until the state changes**, or,
   with a clear entity, until that one acknowledges it. This is the right setting
   for "the door is open" or "the freezer is warm".
