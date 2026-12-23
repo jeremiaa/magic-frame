@@ -93,7 +93,13 @@ export async function POST(req: NextRequest) {
     await updateAppSettings(patch);
     // Die Bildschirme hängen an EINER Verbindung. Ohne das hier behielten sie die
     // alte, bis Home Assistant oder Magic Frame das nächste Mal neu startet.
-    if ((patch.haUrl ?? current.haUrl) !== current.haUrl || (patch.haToken ?? current.haToken) !== current.haToken) {
+    // Ein abgelehnter Token wird von selbst nicht noch einmal geschickt. Wer ihn
+    // hier erneut speichert, will genau das: In Home Assistant gilt er vielleicht
+    // wieder.
+    const haChanged =
+      (patch.haUrl ?? current.haUrl) !== current.haUrl || (patch.haToken ?? current.haToken) !== current.haToken;
+    const haSaved = patch.haUrl !== undefined || patch.haToken !== undefined;
+    if (haChanged || (haSaved && getBroadcaster().getStatus() === "refused")) {
       getBroadcaster().reconnect();
     }
     return NextResponse.json({ ok: true });

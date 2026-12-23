@@ -157,6 +157,7 @@ A token that Home Assistant rejects is sent only once. Home Assistant counts
 every try as a failed login and can lock the server out for it. The display then
 reads *Home Assistant has been rejecting the token since …* — enter a new token
 on the Integrations page and the displays connect right away, without a restart.
+If the old one is valid again, enter it once more: that makes one new try.
 
 **This is why Magic Frame runs as one instance and cannot be scaled to two.**
 The entity cache and the WebSocket live in the memory of a single process. A

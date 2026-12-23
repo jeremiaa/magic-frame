@@ -108,6 +108,12 @@ export class HaConnection extends EventEmitter {
   }
 
   addSubscriber() {
+    // Riss die Leitung ab, während niemand zusah, hat seitdem auch niemand
+    // versucht, sie wieder aufzubauen. Diese Zeit sagt nichts über Home
+    // Assistant, also zählt sie nicht als Ausfall.
+    if (this.subscriberCount === 0 && this.status === "connecting" && !this.connecting && !this.retryTimer) {
+      this.awaySince = null;
+    }
     this.subscriberCount++;
     void this.connect();
   }

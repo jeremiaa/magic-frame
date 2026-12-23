@@ -235,5 +235,37 @@ step('nobody is looking');
   c.end();
 }
 
+step('the line broke while nobody was looking');
+{
+  const ha = await fakeHa();
+  const c = display(at(ha));
+  c.addSubscriber();
+  await until(() => c.isConnected(), 'the connection');
+  c.removeSubscriber();
+  const { port } = ha;
+  await ha.stop();
+  await until(() => !c.isConnected(), 'the end of the line');
+  await sleep(300);
+  const again = await fakeHa(port);
+  c.addSubscriber();
+  ok(c.awayMs() < 100, 'a display that comes later is not told about an outage nobody checked');
+  await until(() => c.isConnected(), 'the connection');
+  c.end(); await again.stop();
+}
+
+step('a refused token that is valid again');
+{
+  const ha = await fakeHa();
+  const c = display(at(ha, 'locked'));
+  c.addSubscriber();
+  await until(() => c.getStatus() === 'refused', 'the refusal');
+  c.reconnect(); // what the settings do when the same token is saved once more
+  await until(() => ha.logins === 2, 'a second try');
+  await until(() => c.getStatus() === 'refused', 'the second refusal');
+  await sleep(300);
+  eq(ha.logins, 2, 'one try per save, not more');
+  c.end(); await ha.stop();
+}
+
 console.warn = quiet.warn;
 console.log(`\nAll ${checks} checks passed.`);
