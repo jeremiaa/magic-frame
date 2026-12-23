@@ -210,26 +210,40 @@ export default function StatusWidget({ config, onVisibilityChange }: {
     return () => window.removeEventListener("resize", measure);
   }, []);
 
-  // ── Passt alles hinein? Mit vielen Details oder in einer flachen Kachel nicht
-  // von selbst. Solange die Schriftgröße auf 100 % steht, wird die Schrift dann
-  // schrittweise kleiner, noch vor dem Zeichnen, also ohne Flackern. Wieder größer
-  // wird sie erst bei einer anderen Kachelgröße oder Einstellung: Live-Werte ändern
-  // ihre Breite laufend, und die Schrift darf nicht mit ihnen atmen. ──
+  // ── Passt alles hinein? Mit vielen Details, großer Schrift oder in einer flachen
+  // Kachel nicht von selbst. Dann wird die Schrift schrittweise kleiner, noch vor
+  // dem Zeichnen, also ohne Flackern. Wieder größer wird sie erst bei einer anderen
+  // Kachelgröße oder Einstellung: Live-Werte ändern ihre Breite laufend, und die
+  // Schrift darf nicht mit ihnen atmen. ──
   const fitRef = useRef<HTMLDivElement>(null);
   const [shrink, setShrink] = useState(1);
-  const textFactor = ownTextFactor(config);
+  const [stackRoom, setStackRoom] = useState(0);
   const autoFs = Math.max(13, Math.min((box.h || 120) * (layout === "bar" ? 0.15 : 0.105), 26));
-  const fs = textFactor === 1 ? Math.max(MIN_FIT_PX, autoFs * shrink) : Math.max(8, autoFs * textFactor);
+  const wantedFs = Math.max(8, autoFs * ownTextFactor(config));
+  const fs = Math.max(Math.min(wantedFs, MIN_FIT_PX), wantedFs * shrink);
   const fitFor = `${box.w}×${box.h} ${JSON.stringify(config ?? {})}`;
   useLayoutEffect(() => { setShrink(1); }, [fitFor]);
   useLayoutEffect(() => {
-    const card = boxRef.current;
     const content = fitRef.current;
-    if (!card || !content || textFactor !== 1 || autoFs * shrink <= MIN_FIT_PX) return;
+    const frame = content?.parentElement;
+    if (!content || !frame) return;
+    if (layout === "stack") setStackRoom(content.previousElementSibling?.clientHeight ?? 0);
+    if (fs <= MIN_FIT_PX) return;
+    const pad = getComputedStyle(frame);
+    const inside = frame.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom);
     // Gestapelt gehört der obere Teil dem Bild, sonst drückte der Text es weg.
-    // Was gerade so passt, bleibt groß. Wird verkleinert, dann mit etwas Rand.
-    const room = layout === "stack" ? card.clientHeight * 0.6 : card.clientHeight - (shrink < 1 ? fs * 0.8 : 0);
-    if (content.offsetHeight > room) setShrink((s) => s * 0.92);
+    // Was gerade so passt, bleibt groß. Kleiner als von selbst wird es mit etwas Rand.
+    const room = layout === "stack" ? frame.clientHeight * 0.6 : inside - (fs < autoFs ? fs * 0.5 : 0);
+    const tooHigh = content.scrollHeight > room + 1 || frame.scrollHeight > frame.clientHeight + 1;
+    // Mit der Schrift schrumpfen auch Bild und Ränder, der Text bekommt also mehr
+    // Platz. Zu breit zählt nur, wenn Verkleinern hilft: Sonst zöge ein einziger
+    // langer Text die ganze Karte auf die kleinste Schrift und passte trotzdem nicht.
+    const over = content.scrollWidth - content.clientWidth;
+    const narrower = frame.clientWidth / (frame.clientWidth + over);
+    const tooWide = over > 1 && narrower * fs >= MIN_FIT_PX;
+    if (!tooHigh && !tooWide) return;
+    const next = fs * Math.min(0.96, tooWide ? narrower : 1, tooHigh ? Math.sqrt(room / content.scrollHeight) : 1);
+    setShrink((fs > autoFs ? Math.max(next, autoFs) : next) / wantedFs);
   });
 
   // ── Bild: Entität → Proxy (Cache-Bust bei Änderung), /local/… → www-Proxy ──
@@ -375,7 +389,8 @@ export default function StatusWidget({ config, onVisibilityChange }: {
   const inner = layout === "bar" ? (
     <div className="relative w-full h-full flex items-center gap-[0.8em] px-[0.75em]" style={{ paddingBottom: showBar ? "0.55em" : undefined }}>
       {mediaEl(2.9 * imgScale)}
-      <div ref={fitRef} className="min-w-0 flex-1 flex flex-col justify-center gap-[0.22em] overflow-hidden">
+      {/* Passt es gar nicht, fehlt unten etwas und nicht oben der Titel. */}
+      <div ref={fitRef} className="min-w-0 flex-1 max-h-full flex flex-col gap-[0.22em] overflow-hidden">
         {titleRow(false)}
         {chipsRow(false)}
       </div>
@@ -389,9 +404,9 @@ export default function StatusWidget({ config, onVisibilityChange }: {
             <img src={displaySrc} alt="" decoding="async" onError={() => setImgOk(false)}
               className="object-contain mf-rss-fade" style={{ maxWidth: `${100 * imgScale}%`, maxHeight: `${100 * imgScale}%`, filter: "drop-shadow(0 8px 18px rgba(0,0,0,0.35))" }} />
           ) : null
-        ) : mediaEl(4.6 * imgScale)}
+        ) : mediaEl(stackRoom ? Math.min(4.6 * imgScale, stackRoom / fs) : 4.6 * imgScale)}
       </div>
-      <div ref={fitRef} className="shrink-0 flex items-center gap-[0.7em] pt-[0.5em]">
+      <div ref={fitRef} className="shrink-0 max-h-full overflow-hidden flex items-start gap-[0.7em] pt-[0.5em]">
         <div className="min-w-0 flex-1 flex flex-col gap-[0.22em]">
           {titleRow(false)}
           {chipsRow(false)}
@@ -401,7 +416,7 @@ export default function StatusWidget({ config, onVisibilityChange }: {
     </div>
   ) : (
     <div className="relative w-full h-full flex flex-col items-center justify-center px-[0.9em]" style={{ paddingBottom: showBar ? "0.9em" : undefined }}>
-      <div ref={fitRef} className="shrink-0 flex flex-col items-center gap-[0.4em] min-w-0 max-w-full">
+      <div ref={fitRef} className="shrink-0 max-h-full overflow-hidden flex flex-col items-center gap-[0.4em] min-w-0 max-w-full">
         {mediaEl(3.6 * imgScale)}
         <div className="flex flex-col gap-[0.22em] items-center min-w-0 max-w-full">
           {titleRow(true)}

@@ -329,10 +329,9 @@ devices. Note that a `binary_sensor` only ever reports `on` and `off` — never
 | `alwaysShow` | off | Keep the card visible even when nothing is happening. |
 
 **The card works out its text size from the height of the tile.** `Schriftgröße`
-(Font size) on the **Text & Farbe** tab is a percentage of that. At 100 % the text
-also shrinks by itself when the details need more room than the tile has. Any other
-value is taken as you set it: less leaves room for more details, more is easier to
-read from across the room.
+(Font size) on the **Text & Farbe** tab is a percentage of that: less leaves room
+for more details, more is easier to read from across the room. When the text needs
+more room than the tile has, it shrinks by itself until it fits.
 
 A cut-out PNG usually carries a wide transparent margin, which would leave the
 image looking small and off-centre. **Transparent edges are trimmed
