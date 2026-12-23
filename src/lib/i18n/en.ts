@@ -2408,4 +2408,5 @@ export const EN: Record<string, string> = {
   "Aus: Berührungen gehen nicht an die Seite, niemand verirrt sich beim Antippen auf eine andere Seite.": "Off: touches don't reach the page, so nobody wanders off to another page by tapping.",
   "Home Assistant lehnt seit {time} den Token ab.": "Home Assistant has been rejecting the token since {time}.",
   "Home Assistant ist seit {time} nicht erreichbar.": "Home Assistant has not been reachable since {time}.",
+  "Nach Ablauf bleibt die Meldung weg, bis der Trigger neu auslöst. Bei 0 Minuten bleibt sie, bis der Status wechselt.": "Once the time is up, the alert stays away until the trigger fires again. With 0 minutes it stays until the state changes.",
 };

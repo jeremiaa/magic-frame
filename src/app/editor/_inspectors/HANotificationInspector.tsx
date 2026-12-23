@@ -516,6 +516,11 @@ export default function HANotificationInspector({
                              <option value="time">{t("NUR wenn Zeit-Dauer abgelaufen ist (Timer)")}</option>
                              <option value="entity">{t("NUR durch Quittierungs-Entität (Zeit ignorieren)")}</option>
                           </select>
+                          {rule.quitMode !== 'entity' && (
+                             <p className="text-[11px] text-[var(--mf-fg)]/40 leading-relaxed mt-1.5">
+                                {t("Nach Ablauf bleibt die Meldung weg, bis der Trigger neu auslöst. Bei 0 Minuten bleibt sie, bis der Status wechselt.")}
+                             </p>
+                          )}
                       </div>
 
                       {/* Row 3: Acknowledgment Entity */}

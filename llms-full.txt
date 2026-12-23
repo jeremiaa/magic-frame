@@ -4314,8 +4314,8 @@ the rule holds.
 5. Type the **Alert message** — the sentence that appears on the wall. Left
    empty, the tile shows the entity id, which nobody wants to read.
 6. Pick an icon and a colour.
-7. Set **Duration (min)**. Read the section on it below first — it does not
-   behave the way most people expect.
+7. Set **Duration (min)**: how long the tile stays up. 0 means until the state
+   changes. [More on that below](#how-long-a-tile-stays).
 8. Click **Save** and watch the tile appear the next time the entity hits that
    state.
 
@@ -4336,7 +4336,7 @@ notification in Home Assistant too.
 | `message` | The text on the tile. |
 | `icon`, `color` | The icon and the tile's accent colour. Default `#F43F5E`. |
 | `colorFollowsState` | Off by default. On, the tile uses `color` only while the entity is active, and a neutral grey when it is not. |
-| `durationMinutes` | How long the tile stays. Default 15 on a new rule. See the warning below. |
+| `durationMinutes` | How long the tile stays. Default 15 on a new rule, 0 for no limit. See [How long a tile stays](#how-long-a-tile-stays). |
 | `quitMode` | When the tile may go away: `both`, `time` or `entity`. |
 | `clearEntityId` | An entity that acknowledges the tile — a button by the door, a motion sensor in the utility room. |
 | `clearStateVal` | The state that counts as acknowledgement. The dropdown offers `on`, `off`, any change, or your own value. |
@@ -4354,9 +4354,8 @@ notification in Home Assistant too.
   ignored. If you pick this and set no clear entity, the tile is dropped as soon
   as the trigger goes away, so it cannot get stuck forever.
 
-Acknowledging a tile — by the clear entity or by the ✕ on the tile — marks it
-silently satisfied. It disappears, and it stays gone until the trigger entity
-leaves the trigger state and comes back.
+Acknowledging a tile — by the clear entity or by the ✕ on the tile — takes it
+down until the trigger entity leaves the trigger state and comes back.
 
 ### Letting the colour follow the state
 
@@ -4377,33 +4376,31 @@ matches the rule's `triggerState`, or — if you left that empty — it is one o
 It is off unless you turn it on, per rule. A tile whose colour you picked on
 purpose is not going to start greying itself out because of an update.
 
-### `durationMinutes` — read this
+### How long a tile stays
 
-**The countdown runs from the entity's `last_changed`, not from when the tile
-appeared.** When a tile is created, its age is taken from the moment Home
-Assistant last recorded a state change on the trigger entity.
+A tile belongs to **one change** in Home Assistant. The washing machine says
+`finished` once, so you get one tile, and when that tile is done, it is done:
 
-For a normal, short event that is invisible: the entity changes to `finished`,
-the tile appears, and 15 minutes later it goes. For an entity that *stays* in the
-trigger state, it is not:
+- **The clock starts with the change.** If the entity was already in that state
+  when the display came on, the clock starts when the display first shows the
+  tile. Otherwise a switch that has been on for two hours would raise a tile that
+  is over before you see it.
+- **When the time is up, the tile goes and stays away** — also when the entity
+  stays in that state for days, and also after a reload. The ✕ and the clear
+  entity work the same way.
+- **The next change is a new tile with a new clock.** The display reads that from
+  the time of the last change in Home Assistant, so it notices when the entity
+  left the state and came back while the display was asleep.
+- **Without a duration (0 or empty) the tile stays until the state changes**, or,
+  with a clear entity, until that one acknowledges it. This is the right setting
+  for "the door is open" or "the freezer is warm".
 
-- A switch that has been `on` for two hours raises a tile whose age is already
-  two hours. With a 15-minute duration, that tile is removed on the very first
-  evaluation — you never see it at all.
-- Once expired, the tile does not come back while the entity stays in that state,
-  because its age only grows. It reappears only after the entity leaves the state
-  and returns, which resets `last_changed`.
+Magic Frame never switches anything in Home Assistant because a tile is over. If
+your automation only ever turns a helper *on*, you get one tile and then silence:
+let the automation turn the helper off again, for example when the door of the
+washing machine opens.
 
-**This is a defect, not a design.** Until it is fixed, the workarounds are:
-
-- **Leave the duration empty (or 0)** for anything that stays on. A tile with no
-  duration never expires; it waits to be acknowledged — by the clear entity, or
-  by tapping the ✕. This is the right setting for "the door is open", "the
-  freezer is warm", "the washing is still in the machine".
-- Use a duration only for genuinely momentary triggers — a doorbell, a button
-  press, a sensor that pulses and returns.
-- Or set `quitMode` to `entity` and give it a clear entity, which ignores the
-  duration entirely.
+Every display keeps its own clock and remembers for itself what was waved away.
 
 ### The look of the stack
 

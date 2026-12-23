@@ -2364,4 +2364,5 @@ export const NN: Record<string, string> = {
   "Aus: Berührungen gehen nicht an die Seite, niemand verirrt sich beim Antippen auf eine andere Seite.": "Av: berøringar når ikkje sida, så ingen hamnar på ei anna side ved å trykke.",
   "Home Assistant lehnt seit {time} den Token ab.": "Home Assistant har avvist tokenet sidan {time}.",
   "Home Assistant ist seit {time} nicht erreichbar.": "Home Assistant har ikkje vore tilgjengeleg sidan {time}.",
+  "Nach Ablauf bleibt die Meldung weg, bis der Trigger neu auslöst. Bei 0 Minuten bleibt sie, bis der Status wechselt.": "Når tida er ute, blir varselet borte til utløysaren slår inn på nytt. Med 0 minutt står det til tilstanden endrar seg.",
 };

@@ -18,6 +18,7 @@ import {
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { haAction } from "@/lib/ha/action-client";
 import { isActiveState, INACTIVE_COLOR } from "@/lib/ha/active-states";
+import { evaluateAlerts, isAlertVisible, type Alert } from "./_shared/notifAlerts";
 
 export interface NotificationRule {
     entityId?: string;
@@ -41,14 +42,7 @@ export interface NotificationRule {
     tapActionEntity?: string;
 }
 
-interface PersistedAlert {
-    rule: NotificationRule;
-    key: string;
-    triggerTime: number;
-    configIndex: number;
-    initialClearLastChanged?: string;
-    ack?: boolean;
-}
+type PersistedAlert = Alert<NotificationRule>;
 
 type HaPersistent = {
     id: string;
@@ -82,17 +76,10 @@ export default function HANotificationWidget({
 
     // Memory mapping of active alerts by their unique config index.
     //
-    // Über einen Neuaufbau der Seite hinweg gesichert. Vorher lag die Karte nur
-    // im Arbeitsspeicher, und beim Neuladen wurde triggerTime aus last_changed
-    // neu gebildet. Für den typischen Fall — eine Automation legt morgens einen
-    // Schalter um, und der bleibt an — heisst das: der Schalter ändert sich nie
-    // wieder, last_changed bleibt beim ersten Mal stehen, und die Karte gilt
-    // sofort als überfällig. Sie verschwand also genau dann, wenn sie am
-    // nötigsten war: am dritten Tag, an dem noch niemand quittiert hat.
-    //
-    // Gesichert wird der Zeitpunkt, an dem DIESES Display die Bedingung zum
-    // ersten Mal gesehen hat — plus der Quittier-Zustand, damit ein Neuladen
-    // eine weggeklickte Karte nicht zurückholt.
+    // Über einen Neuaufbau der Seite hinweg gesichert: wann DIESES Display die
+    // Meldung zum ersten Mal gezeigt hat, ob sie weggewischt oder abgelaufen ist
+    // und zu welchem Umschalten in Home Assistant sie gehört. Ohne das begänne
+    // die Uhr bei jedem Neuladen von vorn, und Erledigtes käme zurück.
     // Aus config abgeleitet und nicht aus `rules`: das steht weiter unten und
     // wäre hier noch nicht deklariert. Zwei Benachrichtigungs-Karten auf
     // derselben Ansicht bekommen so trotzdem verschiedene Schlüssel,
@@ -255,141 +242,14 @@ export default function HANotificationWidget({
         }
     }
 
-    // Update persistence map whenever statesDict changes
+    // Bei jedem Abgleich neu bewerten. Die Regeln dafür stehen in notifAlerts.ts.
     useEffect(() => {
         if (Object.keys(statesDict).length === 0) return;
+        setPersistedAlerts((prev) => evaluateAlerts(prev, rules, statesDict, Date.now(), mountedAtRef.current));
+    }, [statesDict, rules]);
 
-        setPersistedAlerts((prevMap) => {
-            const newMap = new Map(prevMap);
-
-            rules.forEach((rule, index) => {
-                if (!rule.entityId || rule.entityId.trim() === "") return;
-                const stateObj = statesDict[rule.entityId];
-                if (!stateObj) return;
-
-                const currentState = stateObj.state;
-                const expectedState = rule.triggerState || "";
-                const isTriggered = currentState.toLowerCase() === expectedState.toLowerCase();
-
-                let existing = newMap.get(index);
-
-                // If it's already acked and trigger is gone, delete it fully
-                if (existing && existing.ack && !isTriggered) {
-                     newMap.delete(index);
-                     return;
-                }
-
-                // If it's already acked and trigger is still present, just let it exist silently
-                if (existing && existing.ack) {
-                     newMap.set(index, existing); 
-                     return;
-                }
-
-                // 1. Evaluate clear condition if we are not restricted to time-only
-                let takeAck = false;
-                if (existing && rule.quitMode !== 'time' && rule.clearEntityId && rule.clearEntityId.trim() !== "") {
-                     const clearStateObj = statesDict[rule.clearEntityId];
-                     
-                     if (clearStateObj) {
-                         const matchMode = rule.clearMatchMode || 'fixed';
-                         if (matchMode === 'change') {
-                             if (existing.initialClearLastChanged && clearStateObj.last_changed && clearStateObj.last_changed !== existing.initialClearLastChanged) {
-                                 takeAck = true;
-                             }
-                         } else {
-                             const expectedClearState = rule.clearStateVal || "on";
-                             if (clearStateObj.state.toLowerCase() === expectedClearState.toLowerCase()) {
-                                 takeAck = true;
-                             }
-                         }
-                     }
-                }
-
-                if (takeAck && existing) {
-                     existing.ack = true;
-                     newMap.set(index, existing);
-                     return; // Alert is acknowledged/cleared visually, wait for trigger drop.
-                }
-
-                if (isTriggered) {
-                    if (!existing) {
-                        // Fresh trigger! Record the time it entered the map.
-                        const initialClearObj = rule.clearEntityId ? statesDict[rule.clearEntityId] : null;
-                        
-                        // last_changed nur, wenn es NACH dem Start dieser Seite
-                        // liegt: es ist dann wirklich "gerade eben passiert".
-                        // Liegt es davor, hat der Schalter schon vorher an
-                        // gestanden — dann zählt der Moment, in dem dieses
-                        // Display die Karte zum ersten Mal aufbaut, sonst wäre
-                        // sie sofort abgelaufen.
-                        let tTime = Date.now();
-                        if (stateObj && stateObj.last_changed) {
-                            const parsed = new Date(stateObj.last_changed).getTime();
-                            if (!isNaN(parsed) && parsed >= mountedAtRef.current) tTime = parsed;
-                        }
-
-                        existing = {
-                            rule,
-                            key: `alert-${index}-${Date.now()}`,
-                            triggerTime: tTime,
-                            configIndex: index,
-                            initialClearLastChanged: initialClearObj?.last_changed
-                        };
-                    }
-                    // Check standard duration expiration if triggered, ONLY if not explicitly 'entity'-only mode
-                    if (rule.durationMinutes && rule.durationMinutes > 0 && rule.quitMode !== 'entity') {
-                        const ageMinutes = (Date.now() - existing.triggerTime) / 60000;
-                        if (ageMinutes > rule.durationMinutes) {
-                            newMap.delete(index);
-                            return; // Expired naturally
-                        }
-                    }
-                    newMap.set(index, existing);
-                } else {
-                    // Trigger NOT met right now.
-                    if (!existing) return;
-
-                    if (rule.dropOnTriggerLoss) {
-                        newMap.delete(index);
-                        return;
-                    }
-
-                    if (rule.quitMode === 'time') {
-                        // Only drop if time expired
-                        if (rule.durationMinutes && rule.durationMinutes > 0) {
-                            const ageMinutes = (Date.now() - existing.triggerTime) / 60000;
-                            if (ageMinutes > rule.durationMinutes) {
-                                newMap.delete(index);
-                            }
-                        }
-                    } else if (rule.quitMode === 'entity') {
-                        // Not cleared yet (takeAck=false). Wait for clear condition.
-                        // Fallback: delete immediately if no clear entity is defined to prevent zombies
-                        if (!rule.clearEntityId || rule.clearEntityId.trim() === "") {
-                             newMap.delete(index); 
-                        }
-                    } else {
-                        // Default "both" behavior
-                        if (!rule.clearEntityId || rule.clearEntityId.trim() === "") {
-                            newMap.delete(index);
-                        } else {
-                            if (rule.durationMinutes && rule.durationMinutes > 0) {
-                                const ageMinutes = (Date.now() - existing.triggerTime) / 60000;
-                                if (ageMinutes > rule.durationMinutes) {
-                                    newMap.delete(index);
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-
-            return newMap;
-        });
-    }, [statesDict, rules]); // Re-evaluate whenever state or rules change
-
-    // Convert map to sorted array, filtering out explicitly acked items
-    let activeAlertArray = Array.from(persistedAlerts.values()).filter(a => !a.ack);
+    // Convert map to sorted array, filtering out what is acknowledged or over
+    let activeAlertArray = Array.from(persistedAlerts.values()).filter(isAlertVisible);
     
     // Sort by newest alerts first
     activeAlertArray.sort((a, b) => b.triggerTime - a.triggerTime);
@@ -452,10 +312,7 @@ export default function HANotificationWidget({
         setPersistedAlerts(prev => {
             const next = new Map(prev);
             const existing = next.get(alertKey);
-            if (existing) {
-                existing.ack = true;
-                next.set(alertKey, existing);
-            }
+            if (existing) next.set(alertKey, { ...existing, ack: true });
             return next;
         });
     };
