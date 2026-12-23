@@ -23,6 +23,8 @@ export default function WebPageInspector({ widget, updateConfig }: Props) {
 
   const url: string = cfg.url || "";
   const invalid = url.trim() !== "" && !safeWebUrl(url);
+  // In einer https-Seite laden Browser keine http-Adresse, ohne jede Meldung.
+  const mixed = safeWebUrl(url)?.startsWith("http:") && window.location.protocol === "https:";
   const zoom = Number(cfg.zoom) || 100;
   const refresh = Number(cfg.refreshMinutes) || 0;
 
@@ -42,6 +44,8 @@ export default function WebPageInspector({ widget, updateConfig }: Props) {
         />
         {invalid ? (
           <p className="text-xs text-amber-400 mt-1.5 px-1">{t("Nur http- und https-Adressen sind erlaubt.")}</p>
+        ) : mixed ? (
+          <p className="text-xs text-amber-400 mt-1.5 px-1 leading-relaxed">{t("Auf Displays, die Magic Frame über https öffnen, bleibt eine http-Adresse leer. Browser laden sie dort nicht.")}</p>
         ) : (
           <p className={HINT}>
             {t("Ein eingefügter <iframe>-Code wird auf seine Adresse gekürzt. Viele Seiten verbieten die Einbettung und bleiben leer (z. B. Google-Suche, die meisten Nachrichtenseiten). Gedacht für Seiten, die sich einbetten lassen, etwa einen Google-Kalender.")}

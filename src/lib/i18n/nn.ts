@@ -2372,4 +2372,5 @@ export const NN: Record<string, string> = {
   "Legende: Farbe, Symbol und Name jedes Kalenders": "Forklaring: farge, ikon og namn på kvar kalender",
   "Symbol wählen": "Vel ikon",
   "Symbol vor jedem Termin": "Ikon framfor kvar avtale",
+  "Auf Displays, die Magic Frame über https öffnen, bleibt eine http-Adresse leer. Browser laden sie dort nicht.": "På skjermar som opnar Magic Frame over https, blir ei http-adresse ståande tom. Nettlesarar lastar ho ikkje der.",
 };

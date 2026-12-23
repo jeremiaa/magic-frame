@@ -382,6 +382,11 @@ most news sites, most pages behind a login. That is the site's choice (the
 `X-Frame-Options` or `frame-ancestors` header) and the display cannot override
 it. Pages built to be embedded, like a Google Calendar embed, work.
 
+**An `http://` page stays blank on a display that opens Magic Frame over
+`https://`.** Browsers refuse to load an insecure page inside a secure one, and
+say so only in their console. Use the page's `https://` address, or open Magic
+Frame on that display over `http://` in your home network.
+
 **A private Google Calendar only shows to a browser signed in to a Google account
 that can see it.** On a kiosk that means signing the display's browser in to
 Google once, or making the calendar public. The embed then shows each

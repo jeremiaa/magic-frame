@@ -2416,4 +2416,5 @@ export const EN: Record<string, string> = {
   "Legende: Farbe, Symbol und Name jedes Kalenders": "Legend: colour, icon and name of each calendar",
   "Symbol wählen": "Choose an icon",
   "Symbol vor jedem Termin": "Icon in front of every event",
+  "Auf Displays, die Magic Frame über https öffnen, bleibt eine http-Adresse leer. Browser laden sie dort nicht.": "On displays that open Magic Frame over https, an http address stays blank. Browsers do not load it there.",
 };
