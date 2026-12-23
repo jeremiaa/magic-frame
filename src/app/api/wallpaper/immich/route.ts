@@ -4,6 +4,7 @@ import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { getAppSettings } from '@/lib/settings/store';
 import { pairImmich, isImmichProblem, isImmichId } from '@/lib/immich/pair';
+import { editedQuery } from '@/lib/immich/edited';
 
 const connectionString = `${process.env.DATABASE_URL}`;
 const pool = new Pool({ connectionString });
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest) {
 
      // We request the 'preview' size. This is technically a 1080p/approximate 4k scaling managed natively by Immich.
      // It guarantees fast load times while still looking amazing on Smart TVs.
-     const imgRes = await fetch(`${baseUrl}/api/assets/${id}/thumbnail?size=preview`, {
+     const imgRes = await fetch(`${baseUrl}/api/assets/${id}/thumbnail?size=preview${editedQuery(req.nextUrl.searchParams)}`, {
         headers: {
            // resolved key (per-view ?? global) — wp.immichApiKey allein wäre
            // undefined, sobald ein View nur die globale Verbindung nutzt (#16).

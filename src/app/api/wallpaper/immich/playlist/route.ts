@@ -4,6 +4,7 @@ import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { getAppSettings } from '@/lib/settings/store';
 import { pairImmich, isImmichProblem, isImmichId } from '@/lib/immich/pair';
+import { assetOrientation, editedParams } from '@/lib/immich/edited';
 import { intlDateLocale } from '@/lib/i18n/locales';
 
 const connectionString = `${process.env.DATABASE_URL}`;
@@ -304,24 +305,13 @@ export async function GET(req: NextRequest) {
            }
         }
 
-        // Orientierung für den Split-View (Schritt 3) — exakt wie ImmichFrame
-        // (home-page.svelte/isPortrait): das EXIF-Rotation-Flag 5–8 dreht das
-        // Bild um 90°, also Höhe/Breite tauschen, bevor verglichen wird. Ohne
-        // das landen hochkant aufgenommene (aber landscape gespeicherte) Fotos
-        // im falschen Topf. Fallback landscape, wenn keine Maße da sind.
-        let ow = typeof asset.exifInfo?.exifImageWidth === "number" ? asset.exifInfo.exifImageWidth : 0;
-        let oh = typeof asset.exifInfo?.exifImageHeight === "number" ? asset.exifInfo.exifImageHeight : 0;
-        if ([5, 6, 7, 8].includes(Number(asset.exifInfo?.orientation ?? 0))) {
-           [ow, oh] = [oh, ow];
-        }
-        const orientation: "portrait" | "landscape" = oh > ow ? "portrait" : "landscape";
-
         playlist.push({
            id: asset.id,
            // Points to our secure proxy
-           url: `/api/wallpaper/immich?id=${asset.id}&dashboardId=${dashboardId}`,
+           url: `/api/wallpaper/immich?id=${asset.id}&dashboardId=${dashboardId}${editedParams(asset)}`,
            metadata,
-           orientation,
+           // Für den Split-View (Schritt 3): Hochformat-Fotos werden gepaart.
+           orientation: assetOrientation(asset),
         });
      }
 

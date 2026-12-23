@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveImmich } from "@/lib/immich/resolve";
+import { editedQuery } from "@/lib/immich/edited";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
   if (!url || !key) return new NextResponse("Immich not configured", { status: 400 });
   const base = url.replace(/\/+$/, "");
   try {
-    const imgRes = await fetch(`${base}/api/assets/${id}/thumbnail?size=preview`, {
+    const imgRes = await fetch(`${base}/api/assets/${id}/thumbnail?size=preview${editedQuery(req.nextUrl.searchParams)}`, {
       headers: { "x-api-key": key },
       signal: AbortSignal.timeout(10000),
     });

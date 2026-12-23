@@ -172,6 +172,10 @@ grid of faces appears; tick the ones this frame should show.
   auto-refresh in [Views and displays](views-and-displays.md).
 - **Every display shuffles for itself.** Two screens showing the same album are
   not on the same picture.
+- **A photo you rotated or cropped in Immich appears the way you left it.**
+  Immich keeps the original and stores the edited version beside it; Magic Frame
+  asks for the edited one, in the slideshow and in the Image widget. Needs
+  Immich 2.5 or newer, the first version that marks edited photos.
 
 ## The routes involved
 

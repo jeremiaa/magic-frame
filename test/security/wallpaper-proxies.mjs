@@ -122,6 +122,11 @@ try {
   ok(r.status === 200 && seen.immich.every((s) => s.key === GLOBAL_KEY) && seen.immich.length > 0, 'a view without its own address uses the saved connection');
   r = await fetch(`${BASE}/api/wallpaper/immich?id=${ASSET}&dashboardId=${views.global}`);
   eq([r.status, await r.text()], [200, 'jpeg-bytes'], 'a picture comes through the proxy');
+  eq(seen.immich.at(-1).path, `/api/assets/${ASSET}/thumbnail?size=preview`, 'an unedited photo is asked for as always');
+  await fetch(`${BASE}/api/wallpaper/immich?id=${ASSET}&dashboardId=${views.global}&edited=1&v=abc`);
+  eq(seen.immich.at(-1).path, `/api/assets/${ASSET}/thumbnail?size=preview&edited=true`, 'a photo edited in Immich is asked for in its edited version (#155)');
+  await fetch(`${BASE}/api/wallpaper/immich?id=${ASSET}&dashboardId=${views.global}&edited=${encodeURIComponent('1&size=original')}`);
+  eq(seen.immich.at(-1).path, `/api/assets/${ASSET}/thumbnail?size=preview`, 'the flag cannot carry another parameter to Immich');
 
   for (const id of ['../../api/users/me', '..%2F..%2Fapi%2Falbums', `${ASSET}/original`, 'a.b']) {
     r = await fetch(`${BASE}/api/wallpaper/immich?id=${encodeURIComponent(id)}&dashboardId=${views.global}`);

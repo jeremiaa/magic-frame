@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveImmich } from "@/lib/immich/resolve";
 import { isImmichId } from "@/lib/immich/pair";
+import { editedParams } from "@/lib/immich/edited";
 
 export const dynamic = "force-dynamic";
 
@@ -75,7 +76,7 @@ export async function GET(req: NextRequest) {
     const d = dashboardId ? `&dashboardId=${encodeURIComponent(dashboardId)}` : "";
     const playlist = assets.slice(0, 200).map((a) => ({
       id: a.id,
-      url: `/api/immich-widget/image?id=${encodeURIComponent(a.id)}${q}${d}`,
+      url: `/api/immich-widget/image?id=${encodeURIComponent(a.id)}${q}${d}${editedParams(a)}`,
     }));
     return NextResponse.json({ playlist });
   } catch (err: any) {
