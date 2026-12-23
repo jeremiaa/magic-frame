@@ -605,11 +605,10 @@ export default function ViewEditor({
       .then((r) => r.json())
       .then((data) => {
         if (Array.isArray(data.layout)) {
-          const populated = data.layout.map((item: any) => ({
-            ...item,
-            config: item.config?.fontSize ? item.config : { fontSize: 20, fontFamily: "Inter" },
-          }));
-          setLayout(populated);
+          // Kacheln, die ein Agent oder ein Skript angelegt hat, haben oft keine
+          // Schriftgröße. Ihre Einstellungen gehören trotzdem dazu: Hier flogen
+          // sie alle raus, und das nächste Speichern machte es endgültig.
+          setLayout(data.layout.map((item: any) => ({ ...item, config: item.config ?? {} })));
         } else {
           setLayout(defaultLayout);
         }
