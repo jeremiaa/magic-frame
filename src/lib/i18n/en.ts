@@ -2409,4 +2409,11 @@ export const EN: Record<string, string> = {
   "Nach Ablauf bleibt die Meldung weg, bis der Trigger neu auslöst. Bei 0 Minuten bleibt sie, bis der Status wechselt.": "Once the time is up, the alert stays away until the trigger fires again. With 0 minutes it stays until the state changes.",
   "Live-Werte wie Ladestand oder Restzeit, mit optionalem Label. Sind es viele, wird die Schrift kleiner, bis alles hineinpasst.": "Live values like charge level or time remaining, with an optional label. If there are many, the text gets smaller until everything fits.",
   "Bei 100 % richtet sich die Schrift nach der Kachel. Weniger macht Platz für mehr Text, mehr macht ihn aus der Ferne lesbar.": "At 100 % the text follows the size of the tile. Less makes room for more text, more makes it readable from a distance.",
+  "3 Tage": "3 days",
+  "1 Woche": "1 week",
+  "2 Wochen": "2 weeks",
+  "1 Monat": "1 month",
+  "Legende: Farbe, Symbol und Name jedes Kalenders": "Legend: colour, icon and name of each calendar",
+  "Symbol wählen": "Choose an icon",
+  "Symbol vor jedem Termin": "Icon in front of every event",
 };

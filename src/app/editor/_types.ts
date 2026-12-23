@@ -118,6 +118,7 @@ export interface WidgetLayoutItem {
     icalUrl?: string;
     limit?: number;
     days?: number;
+    showLegend?: boolean;
     color?: string;
     hideOnEmpty?: boolean;
     // Calendar views (DAKboard-Parität)

@@ -11,6 +11,7 @@ import { calendarWeekStartsOn, uses12HourClock } from "@/lib/i18n/locales";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { useGlassStyle } from "@/lib/ui/glass";
 import { calendarOwnSurface } from "@/lib/widgets/calendar-surface";
+import { Icon } from "./WidgetIcon";
 
 type CalendarEvent = {
   id: string;
@@ -28,6 +29,7 @@ type FeedConfig = {
   id?: string;
   label?: string;
   color?: string;
+  icon?: string;
   type?: "ical" | "google" | "microsoft" | "homeassistant" | "caldav";
   url?: string;
   accountId?: string;
@@ -75,10 +77,13 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
         ? [{ type: "ical", url: config.icalUrl, label: "Kalender", color: config?.color || config?.accentColor }]
         : [];
 
-  const limit = config?.limit ? Number(config.limit) : 5;
+  // 0 = alle. Mehr als AGENDA_FETCH_LIMIT holt trotzdem keine Ansicht.
+  const limit = config?.limit === 0 ? Infinity : Number(config?.limit) || 5;
   const days = config?.days ? Number(config.days) : 30;
   const showEmptyDays = config?.showEmptyDays || false;
   const feedsKey = JSON.stringify(feeds);
+  // Symbol je Kalender (#122). Die Id bildet die Route genauso, wenn keine da ist.
+  const feedIcons = new Map(feeds.map((f, i) => [f.id ?? `feed-${i}`, (f.icon ?? "").trim()]));
   const accentColor = config?.color || config?.accentColor || "#ffffff";
   const hideOnEmpty = config?.hideOnEmpty || false;
 
@@ -253,8 +258,11 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
         };
         const demo: CalendarEvent[] = Array.from({ length: missing }, (_, i) => {
           const p = pool[i % pool.length];
+          const feed = feeds.length > 0 ? i % feeds.length : -1;
           return {
             id: `demo-${i}`,
+            feedId: feed < 0 ? undefined : (feeds[feed].id ?? `feed-${feed}`),
+            feedColor: feeds[feed]?.color,
             title: p.title,
             start: at(i, p.h, p.m),
             end: p.allDay ? at(i, 23, 59) : at(i, p.h, p.m, p.dur),
@@ -293,7 +301,7 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
           url.searchParams.set("days", "3");
         } else {
           // list + neue Agenda: gemeinsames „kommende Termine"-Fenster.
-          url.searchParams.set("limit", String(view === "agenda" ? AGENDA_FETCH_LIMIT : limit));
+          url.searchParams.set("limit", String(view === "agenda" ? AGENDA_FETCH_LIMIT : Math.min(limit, AGENDA_FETCH_LIMIT)));
           url.searchParams.set("days", String(days));
         }
         const res = await fetch(url.toString(), { signal: controller.signal });
@@ -419,6 +427,12 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
     );
   };
 
+  // Das Symbol des Kalenders, aus dem ein Termin kommt. Steht vor dem Titel.
+  const eventIcon = (ev: CalendarEvent, color: string) => {
+    const icon = feedIcons.get(ev.feedId ?? "");
+    return icon ? <Icon icon={icon} className="inline-block align-[-0.125em] mr-[0.35em]" style={{ color }} /> : null;
+  };
+
   const renderEvent = (ev: CalendarEvent) => {
     const startDate = parseISO(ev.start);
     if (!isValid(startDate)) return null;
@@ -468,7 +482,7 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
             <span className="font-bold leading-none tracking-tighter" style={{ fontSize: '1.8em' }}>{dateLabel}</span>
           </div>
           <div className="flex flex-col flex-1 min-w-0">
-            <span className="font-bold leading-tight truncate" style={{ fontSize: '1em' }}>{ev.title}</span>
+            <span className="font-bold leading-tight truncate" style={{ fontSize: '1em' }}>{eventIcon(ev, eventColor)}{ev.title}</span>
             <span className="text-[0.8em] leading-tight" style={{ color: fgDim }}>
               {!hideWeekday && <span className="uppercase tracking-wider">{weekdayLabel} · </span>}
               {timeStr}
@@ -497,7 +511,7 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
         </div>
         <div className="flex flex-col min-w-0 flex-1">
           <span className="font-bold tracking-tight text-[0.9em] leading-tight text-ellipsis whitespace-nowrap overflow-hidden">
-            {ev.title}
+            {eventIcon(ev, eventColor)}{ev.title}
           </span>
           <span className="text-[0.7em] font-mono tracking-wider uppercase mt-[0.2em]" style={{ color: fgDim }}>
             {!hideWeekday && <>{weekdayLabel} · </>}{timeStr}
@@ -564,7 +578,7 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
                 <div key={ev.id} className="flex items-start gap-[0.6em]">
                   <span className="shrink-0 w-[0.25em] self-stretch rounded-full mt-[0.15em]" style={{ backgroundColor: color }} />
                   <div className="flex flex-col min-w-0 flex-1">
-                    <span className={`font-semibold leading-tight truncate ${isMinimal ? "text-[0.95em]" : "text-[0.9em]"}`} style={{ color: fg }}>{ev.title}</span>
+                    <span className={`font-semibold leading-tight truncate ${isMinimal ? "text-[0.95em]" : "text-[0.9em]"}`} style={{ color: fg }}>{eventIcon(ev, color)}{ev.title}</span>
                     <span className="text-[0.72em] leading-tight" style={{ color: fgDim }}>
                       {ev.isAllDay
                         ? <span className={`uppercase tracking-wider text-[0.9em] rounded px-[0.35em] py-[0.05em] ${isLight ? "bg-black/10" : "bg-white/10"}`}>{t("Ganztägig")}</span>
@@ -599,7 +613,7 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
     // Optionale KW-Spalte: schmale erste Spalte vor den 7 Wochentagen.
     const colsTemplate = showWeekNumbers ? "1.6em repeat(7, minmax(0,1fr))" : "repeat(7, minmax(0,1fr))";
     return (
-      <div className="w-full h-full flex flex-col text-[0.9em]">
+      <div className="w-full h-full min-h-0 flex flex-col text-[0.9em]">
         {/* Monatsname + Jahr — gibt dem Gitter den Kalender-Kontext */}
         {showMonthTitle && (
           <div className="flex items-baseline gap-[0.4em] shrink-0 mb-[0.35em] px-[0.15em]">
@@ -686,7 +700,11 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
                     );
                     // Schmaler Farbbalken statt Punkt — kostet weniger Breite
                     // und ordnet den Termin trotzdem eindeutig einem Feed zu.
-                    const bar = (
+                    // Hat der Kalender ein Symbol, steht es an seiner Stelle.
+                    const icon = feedIcons.get(ev.feedId ?? "");
+                    const bar = icon ? (
+                      <Icon icon={icon} className="shrink-0" style={{ color }} />
+                    ) : (
                       <span className="shrink-0 rounded-[1px] w-[2px] h-[0.85em]" style={{ backgroundColor: color }} />
                     );
                     if (ev.isAllDay) {
@@ -762,6 +780,27 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
     </div>
   );
 
+  // Legende (#122): Farbe, Symbol und Name jedes Kalenders. Im Monat in derselben
+  // gemessenen Größe wie die Wochentage, sonst nach der Schrift der Kachel.
+  const legend = config?.showLegend === true && feeds.length > 0 && (
+    <div className="shrink-0 flex flex-wrap items-center gap-x-[1.1em] gap-y-[0.3em] pt-[0.6em] leading-tight"
+         style={{ color: fgDim, fontSize: isMonth ? `${monthHeadPx}px` : "0.7em" }}>
+      {feeds.map((f, i) => {
+        const color = f.color || accentColor;
+        return (
+          <span key={f.id ?? i} className="flex items-center gap-[0.4em] min-w-0">
+            {f.icon?.trim() ? (
+              <Icon icon={f.icon.trim()} className="shrink-0" style={{ color, fontSize: "1.2em" }} />
+            ) : (
+              <span className="shrink-0 rounded-full w-[0.7em] h-[0.7em]" style={{ backgroundColor: color }} />
+            )}
+            <span className="truncate">{f.label || t("Kalender")}</span>
+          </span>
+        );
+      })}
+    </div>
+  );
+
   // Fläche = EINE Glass-Karte (useGlassStyle) für die explizite Agenda-/
   // Monatsansicht; bei Liste UND Legacy-Agenda liefern die Termin-Kacheln
   // selbst die Fläche, darum außen transparent (= Verhalten vor dem Umbau).
@@ -773,6 +812,7 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
          style={{ ...(usePanel ? glass.cardStyle : {}), color: fg, borderRadius: "var(--mf-tile-radius, 1.5rem)" }}>
       <div className={`relative flex flex-col w-full h-full overflow-hidden ${usePanel ? (isMonth ? "p-[0.6em]" : "p-[0.7em]") : (isMonth ? "" : "mt-[1em] justify-center")} ${!usePanel && !isLight ? "drop-shadow-md" : ""}`}>
         {content}
+        {legend}
       </div>
     </div>
   );

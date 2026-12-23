@@ -122,8 +122,10 @@ const calendarConfig = baseConfig.extend({
   monthShowLocation: z.boolean().optional(),
   monthShowDescription: z.boolean().optional(),
   monthPerDay: z.union([z.literal("auto"), z.literal("all"), z.number()]).optional(),
-  limit: z.number().optional(),
+  limit: z.number().optional(), // 0 = alle
   days: z.number().optional(),
+  // Farbe, Symbol und Name jedes Kalenders unter den Terminen (#122).
+  showLegend: z.boolean().optional(),
   hideOnEmpty: z.boolean().optional(),
   hideWeekday: z.boolean().optional(),
   // #33: Uhrzeit-Format der Termine. "auto" = nach App-Sprache (12h EN / 24h DE),

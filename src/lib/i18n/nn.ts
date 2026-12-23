@@ -2365,4 +2365,11 @@ export const NN: Record<string, string> = {
   "Nach Ablauf bleibt die Meldung weg, bis der Trigger neu auslöst. Bei 0 Minuten bleibt sie, bis der Status wechselt.": "Når tida er ute, blir varselet borte til utløysaren slår inn på nytt. Med 0 minutt står det til tilstanden endrar seg.",
   "Live-Werte wie Ladestand oder Restzeit, mit optionalem Label. Sind es viele, wird die Schrift kleiner, bis alles hineinpasst.": "Live-verdiar som ladenivå eller attverande tid, med valfri merkelapp. Er det mange, blir skrifta mindre til alt får plass.",
   "Bei 100 % richtet sich die Schrift nach der Kachel. Weniger macht Platz für mehr Text, mehr macht ihn aus der Ferne lesbar.": "Ved 100 % følgjer teksten storleiken på flisa. Mindre gir plass til meir tekst, meir gjer han lesbar på avstand.",
+  "3 Tage": "3 dagar",
+  "1 Woche": "1 veke",
+  "2 Wochen": "2 veker",
+  "1 Monat": "1 månad",
+  "Legende: Farbe, Symbol und Name jedes Kalenders": "Forklaring: farge, ikon og namn på kvar kalender",
+  "Symbol wählen": "Vel ikon",
+  "Symbol vor jedem Termin": "Ikon framfor kvar avtale",
 };

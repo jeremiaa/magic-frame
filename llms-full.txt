@@ -3978,10 +3978,9 @@ what is specific to the calendar.
    buttons: **+ iCal**, **+ Google**, **+ Microsoft**, **+ CalDAV** or
    **+ Home Assistant**. A feed card appears.
 3. Give the feed a name in the left-hand field — *School*, *Work*, *Bins*. The
-   name is not drawn on the display; it tells the two of you apart in the
-   editor.
+   display only shows it in the [legend](#telling-calendars-apart).
 4. Click the colour square next to the name and pick a colour. Every event from
-   this feed is marked in it.
+   this feed is marked in it. The button beside it adds an icon.
 5. Fill in the feed itself. What that means depends on the type, and the five
    types are described below.
 6. Choose the view under **View** (`Ansicht`) — the three buttons are **list**,
@@ -3998,7 +3997,7 @@ Pick one under **View** (`Ansicht`).
 
 | View | What it draws |
 | --- | --- |
-| `list` | Upcoming events, one card each, newest first, across all feeds. The default. |
+| `list` | Upcoming events, one card each, the next one first, across all feeds. The default. |
 | `agenda` | The same events grouped under a heading per day — **Today**, **Tomorrow**, then `Wed, 12 Mar`. |
 | `month` | A full month grid: weekday header and six week rows, with events inside the day cells. |
 
@@ -4037,18 +4036,19 @@ Use **Event font size** (`Termin-Schriftgröße`, 60–200 %) to nudge it.
 
 | Setting | What it does |
 | --- | --- |
-| `limit` | How many events the list shows in total, and in agenda view how many per day. 1–15, default 5. |
+| `limit` | How many events the list shows in total, and in agenda view how many per day. 1–15, 20, 25, 50, 100 or all, default 5. `0` stands for all. |
 | `monthPerDay` | Month view only: `auto`, `all`, or a fixed number 1–12 (the slider appears when you pick **Fixed number**). Default `auto`. |
-| `days` | How far ahead to look, 1–90 days, default 30. Hidden in month view, which always fetches its own six-week window. |
+| `days` | How far ahead to look, 1–90 days, default 30. Four buttons set the usual ranges: 3 days, a week, two weeks, a month. Hidden in month view, which always fetches its own six-week window. |
 
 `auto` measures the real cell height and fits as many rows as physically go in,
 which is why the same layout shows more events on a big monitor. `all` shows
 every event and makes the day cell scroll — usable on a touch display, useless
 on a picture frame nobody touches.
 
-**In month view the `limit` slider does nothing.** The month grid asks the server
-for the whole month and then fills each cell according to `monthPerDay`. The
-slider stays visible in the inspector, but changing it will not change the grid.
+**To see everything in a range,** pick the range and set `limit` to all. The list
+and the agenda scroll when they run out of room — by touch, so on a screen nobody
+touches, choose a range that fits. `limit` has no effect in month view: the grid
+asks for the whole month and fills each cell according to `monthPerDay`.
 
 ### Month view extras
 
@@ -4060,6 +4060,18 @@ slider stays visible in the inspector, but changing it will not change the grid.
 | `monthShowLocation` | off | The location as a second, smaller line. |
 | `monthShowDescription` | off | The description as a further small line. |
 | `monthTextScale` | 100 % | Scales only the events, not the day numbers or weekday header. |
+
+## Telling calendars apart
+
+Colour does most of the work. With several calendars, or for anyone who cannot
+tell two of the colours apart, there is more:
+
+- **An icon per calendar.** The button beside the colour square opens the icon
+  picker. The icon stands in front of every event of that calendar, in its
+  colour. In month view it takes the place of the thin colour bar. The **All**
+  filter also finds emoji sets.
+- **A legend** (`showLegend`, off by default). One line under the events with the
+  colour, the icon and the name of each calendar.
 
 ## The designs
 

@@ -4,11 +4,17 @@ import React, { useEffect, useState } from 'react';
 import type { WidgetLayoutItem } from '../_types';
 import { useT } from "@/lib/i18n/LocaleProvider";
 import HAEntityInput from '../_components/HAEntityInput';
+import IconPicker from '../_components/IconPicker';
+import { Icon } from "@/components/widgets/WidgetIcon";
 
 type CalendarInspectorProps = {
   widget: WidgetLayoutItem;
   updateConfig: (i: string, key: string, value: any) => void;
 };
+
+/** Schritte des Reglers für die Höchstzahl. 0 = alle. */
+const LIMITS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 20, 25, 50, 100, 0];
+const RANGES: [days: number, label: string][] = [[3, "3 Tage"], [7, "1 Woche"], [14, "2 Wochen"], [30, "1 Monat"]];
 
 export default function CalendarInspector({
   widget: activeWidget,
@@ -17,6 +23,8 @@ export default function CalendarInspector({
   const t = useT();
   const cfg = (activeWidget.config as any) || {};
   const showEmptyDays = cfg.showEmptyDays || false;
+  const limit: number = cfg.limit ?? 5;
+  const days: number = cfg.days || 30;
   // Ansicht: explizit gesetzt, sonst legacy showEmptyDays → agenda, sonst list.
   const view: "list" | "agenda" | "month" =
     cfg.calendarView === "agenda" || cfg.calendarView === "month" || cfg.calendarView === "list"
@@ -145,17 +153,20 @@ export default function CalendarInspector({
              <option value="12h">{t("12 Stunden (AM/PM)")}</option>
           </select>
        </div>
+       {view !== "month" && (
        <div>
           <label className="text-sm font-medium text-[var(--mf-fg)]/80 mb-2 flex justify-between">
              <span>{view === "list" ? t("Max. Termine anzeigen") : t("Max. Termine pro Tag")}</span>
-             <span className="text-blue-400">{activeWidget.config?.limit || 5}</span>
+             <span className="text-blue-400">{limit === 0 ? t("Alle") : limit}</span>
           </label>
           <input
-             type="range" min="1" max="15" value={activeWidget.config?.limit || 5}
-             onChange={(e) => updateConfig(activeWidget.i, 'limit', parseInt(e.target.value))}
+             type="range" min="0" max={LIMITS.length - 1}
+             value={LIMITS.findIndex((n) => n === limit || n === 0 || (limit > 0 && n > limit))}
+             onChange={(e) => updateConfig(activeWidget.i, 'limit', LIMITS[parseInt(e.target.value)])}
              className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-blue-500 bg-[var(--mf-elev)]/10"
           />
        </div>
+       )}
        <div className="grid grid-cols-2 gap-3">
           <div>
              <label className="text-xs text-[var(--mf-fg)]/50 mb-1.5 flex justify-between">
@@ -184,10 +195,18 @@ export default function CalendarInspector({
        <div>
           <label className="text-sm font-medium text-[var(--mf-fg)]/80 mb-2 flex justify-between">
              <span>{t("Tage im Voraus (Zeitfenster)")}</span>
-             <span className="text-green-400">{activeWidget.config?.days || 30}</span>
+             <span className="text-green-400">{days}</span>
           </label>
+          <div className="grid grid-cols-4 gap-1.5 mb-3">
+             {RANGES.map(([n, label]) => (
+                <button key={n} type="button" onClick={() => updateConfig(activeWidget.i, "days", n)}
+                   className={`h-9 rounded-lg text-xs font-medium border transition-colors ${days === n ? "border-green-500 bg-green-500/10 text-green-300" : "border-[var(--mf-bdr)]/10 bg-[var(--mf-elev)]/5 text-[var(--mf-fg)]/60 hover:text-[var(--mf-fg)]"}`}>
+                   {t(label)}
+                </button>
+             ))}
+          </div>
           <input
-             type="range" min="1" max="90" value={activeWidget.config?.days || 30}
+             type="range" min="1" max="90" value={days}
              onChange={(e) => updateConfig(activeWidget.i, 'days', parseInt(e.target.value))}
              className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-green-500 bg-[var(--mf-elev)]/10"
           />
@@ -228,41 +247,36 @@ export default function CalendarInspector({
           <p className="text-[11px] text-[var(--mf-fg)]/40 mt-1.5">{t("Hell = helle Fläche + dunkler Text. Automatisch folgt der View-Einstellung.")}</p>
        </div>
        {view === "list" && (
-       <label className="flex items-center gap-3 cursor-pointer mt-2 group">
-          <div className="relative flex items-center justify-center">
-             <input
-                type="checkbox"
-                checked={activeWidget.config?.hideOnEmpty || false}
-                onChange={(e) => updateConfig(activeWidget.i, 'hideOnEmpty', e.target.checked)}
-                className="appearance-none w-5 h-5 border border-[var(--mf-bdr)]/20 rounded bg-[var(--mf-surface)] checked:bg-violet-500 checked:border-violet-500 transition-colors"
-             />
-             {activeWidget.config?.hideOnEmpty && (
-                <svg className="w-3.5 h-3.5 text-[var(--mf-fg)] absolute pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-             )}
-          </div>
-          <span className="text-sm text-[var(--mf-fg)]/80 group-hover:text-[var(--mf-fg)] transition-colors">{t("Widget kompett ausblenden, wenn leer")}</span>
-       </label>
+          <Check label="Widget kompett ausblenden, wenn leer" checked={!!cfg.hideOnEmpty}
+             onChange={(v) => updateConfig(activeWidget.i, "hideOnEmpty", v)} />
        )}
-
-       <label className="flex items-center gap-3 cursor-pointer mt-2 group">
-          <div className="relative flex items-center justify-center">
-             <input
-                type="checkbox"
-                checked={(activeWidget.config as any)?.hideWeekday || false}
-                onChange={(e) => updateConfig(activeWidget.i, 'hideWeekday', e.target.checked)}
-                className="appearance-none w-5 h-5 border border-[var(--mf-bdr)]/20 rounded bg-[var(--mf-surface)] checked:bg-violet-500 checked:border-violet-500 transition-colors"
-             />
-             {(activeWidget.config as any)?.hideWeekday && (
-                <svg className="w-3.5 h-3.5 text-[var(--mf-fg)] absolute pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-             )}
-          </div>
-          <span className="text-sm text-[var(--mf-fg)]/80 group-hover:text-[var(--mf-fg)] transition-colors">{t("Wochentag ausblenden")}</span>
-       </label>
+       <Check label="Wochentag ausblenden" checked={!!cfg.hideWeekday}
+          onChange={(v) => updateConfig(activeWidget.i, "hideWeekday", v)} />
+       <Check label="Legende: Farbe, Symbol und Name jedes Kalenders" checked={!!cfg.showLegend}
+          onChange={(v) => updateConfig(activeWidget.i, "showLegend", v)} />
     </div>
+  );
+}
+
+function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  const t = useT();
+  return (
+    <label className="flex items-center gap-3 cursor-pointer mt-2 group">
+       <div className="relative flex items-center justify-center">
+          <input
+             type="checkbox"
+             checked={checked}
+             onChange={(e) => onChange(e.target.checked)}
+             className="appearance-none w-5 h-5 border border-[var(--mf-bdr)]/20 rounded bg-[var(--mf-surface)] checked:bg-violet-500 checked:border-violet-500 transition-colors"
+          />
+          {checked && (
+             <svg className="w-3.5 h-3.5 text-[var(--mf-fg)] absolute pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+             </svg>
+          )}
+       </div>
+       <span className="text-sm text-[var(--mf-fg)]/80 group-hover:text-[var(--mf-fg)] transition-colors">{t(label)}</span>
+    </label>
   );
 }
 
@@ -272,6 +286,7 @@ type Feed = {
   id?: string;
   label: string;
   color: string;
+  icon?: string;
   type: FeedType;
   url?: string;
   accountId?: string;
@@ -325,6 +340,7 @@ function FeedsEditor({
           accountId: f.accountId ?? "",
           calendarId: f.calendarId ?? "",
           color: f.color ?? legacyColor,
+          icon: f.icon ?? "",
         }))
       : legacyUrl
         ? [{
@@ -337,6 +353,7 @@ function FeedsEditor({
         : [];
 
   const [accounts, setAccounts] = useState<Account[] | null>(null);
+  const [iconFor, setIconFor] = useState<number | null>(null);
 
   useEffect(() => {
     fetch("/api/auth/calendar/accounts", { cache: "no-store" })
@@ -391,13 +408,35 @@ function FeedsEditor({
               className="h-9 w-9 rounded-md cursor-pointer bg-[var(--mf-surface)] border border-[var(--mf-bdr)]/10 p-0"
             />
             <button
-              onClick={() => write(feeds.filter((_, i) => i !== idx))}
+              type="button"
+              onClick={() => setIconFor(iconFor === idx ? null : idx)}
+              title={t("Symbol wählen")}
+              className={`h-9 w-9 shrink-0 flex items-center justify-center rounded-md bg-[var(--mf-surface)] border transition-colors ${iconFor === idx ? "border-violet-500" : "border-[var(--mf-bdr)]/10 hover:border-[var(--mf-bdr)]/30"}`}
+            >
+              <Icon icon={feed.icon || "lucide:image-plus"} width={18} height={18} style={{ color: feed.icon ? feed.color : undefined, opacity: feed.icon ? 1 : 0.4 }} />
+            </button>
+            <button
+              onClick={() => { setIconFor(null); write(feeds.filter((_, i) => i !== idx)); }}
               title={t("Feed entfernen")}
               className="w-9 h-9 flex items-center justify-center rounded-md text-red-400 hover:bg-red-500/10"
             >
               ×
             </button>
           </div>
+          {iconFor === idx && (
+            <IconPicker
+              label={t("Symbol vor jedem Termin")}
+              value={feed.icon ?? ""}
+              onChange={(icon) => {
+                const next = [...feeds];
+                next[idx] = { ...feed, icon };
+                write(next);
+              }}
+              placeholder="mdi:school"
+              defaultPrefix="mdi"
+              quickPicks={["mdi:account-group", "mdi:school", "mdi:briefcase", "mdi:home", "mdi:soccer", "mdi:cake-variant", "mdi:trash-can", "mdi:beach", "mdi:medical-bag", "mdi:music", "mdi:paw", "mdi:star"]}
+            />
+          )}
           <div className="flex items-center gap-2">
             <select
               value={feed.type}
