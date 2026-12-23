@@ -109,6 +109,7 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
   const monthAnchor = startOfMonth(new Date());
   const gridStart = startOfWeek(monthAnchor, { weekStartsOn });
   const gridEnd = endOfWeek(endOfMonth(monthAnchor), { weekStartsOn });
+  const gridWeeks = (differenceInCalendarDays(gridEnd, gridStart) + 1) / 7;
   // Monats-Extras: Titel default AN (View ist neu, bricht niemanden),
   // Kalenderwochen opt-in, Termin-Schrift als Feinregler (50–200 %) auf die
   // gemessene Basis.
@@ -128,7 +129,7 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
     typeof monthPerDayCfg === "number" && monthPerDayCfg > 0 ? Math.min(50, monthPerDayCfg) : null;
 
   // Zeilen pro Zelle aus der ECHTEN Zellenhöhe rechnen statt fix 3. Gemessen
-  // wird der Gitter-Container (6 Wochenzeilen) + seine berechnete Schriftgröße;
+  // wird der Gitter-Container (eine Reihe je Woche) + seine berechnete Schriftgröße;
   // daraus ergibt sich, wie viele Termin-Zeilen tatsächlich reinpassen.
   const monthGridRef = useRef<HTMLDivElement | null>(null);
   const [monthMetrics, setMonthMetrics] = useState<{ cell: number; colW: number; font: number }>({ cell: 0, colW: 0, font: 0 });
@@ -137,7 +138,7 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
     if (!el || !isMonth) return;
     const measure = () => {
       const font = parseFloat(getComputedStyle(el).fontSize) || 0;
-      const cell = Math.max(0, el.clientHeight / 6); // flaches Raster, kein gap
+      const cell = Math.max(0, el.clientHeight / gridWeeks); // flaches Raster, kein gap
       const colW = Math.max(0, el.clientWidth / (showWeekNumbers ? 7.5 : 7));
       setMonthMetrics((p) =>
         Math.abs(p.cell - cell) < 0.5 && Math.abs(p.colW - colW) < 0.5 && p.font === font
@@ -149,7 +150,7 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [isMonth, showWeekNumbers]);
+  }, [isMonth, showWeekNumbers, gridWeeks]);
 
   // Termin-Schrift im Monat in PIXELN, abgeleitet aus der gemessenen Zelle —
   // NICHT per em aus der Widget-Schriftgröße. Genau dieselbe Falle wie damals
@@ -594,7 +595,7 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
     });
   };
 
-  // Monatsgitter (DAKboard „Full monthly view"): Wochentag-Kopf + 6 Wochen,
+  // Monatsgitter (DAKboard „Full monthly view"): Wochentag-Kopf + 4 bis 6 Wochen,
   // Termine in den Tageszellen. Ganztägig = farbiger Balken, mit Uhrzeit =
   // Punkt + Titel. Heute hervorgehoben, Tage außerhalb des Monats gedimmt.
   const renderMonth = () => {
@@ -638,12 +639,12 @@ export default function CalendarWidget({ config, dashboardId, onVisibilityChange
             </div>
           ))}
         </div>
-        {/* 6 Wochen */}
+        {/* So viele Reihen, wie der Monat Wochen hat (4 bis 6): kein leerer Streifen unten. */}
         {/* Flaches Raster mit Haarlinien statt gerundeter Kacheln mit Abstand
             (klassisches Kalender-App-Prinzip): das spart pro Zelle Padding + Lücke und
             bringt bei gleicher Widget-Größe spürbar mehr Termine unter. */}
-        <div ref={monthGridRef} className="grid grid-rows-6 flex-1 min-h-0"
-             style={{ gridTemplateColumns: colsTemplate, borderTop: `1px solid ${gridLine}`, borderLeft: `1px solid ${gridLine}` }}>
+        <div ref={monthGridRef} className="grid flex-1 min-h-0"
+             style={{ gridTemplateColumns: colsTemplate, gridTemplateRows: `repeat(${gridWeeks}, minmax(0,1fr))`, borderTop: `1px solid ${gridLine}`, borderLeft: `1px solid ${gridLine}` }}>
           {gridDays.flatMap((d, i) => {
             const key = format(d, "yyyy-MM-dd");
             const inMonth = isSameMonth(d, monthAnchor);

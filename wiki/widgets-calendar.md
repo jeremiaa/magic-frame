@@ -39,15 +39,16 @@ Pick one under **View** (`Ansicht`).
 | --- | --- |
 | `list` | Upcoming events, one card each, the next one first, across all feeds. The default. |
 | `agenda` | The same events grouped under a heading per day — **Today**, **Tomorrow**, then `Wed, 12 Mar`. |
-| `month` | A full month grid: weekday header and six week rows, with events inside the day cells. |
+| `month` | A full month grid: weekday header and one row per week, with events inside the day cells. |
 
 **List and agenda live directly on the wallpaper; month and agenda draw their own
 card.** In practice that means the list view's *event tiles* carry the frosted
 panel, while agenda and month put one panel behind the whole widget. It is the
 reason `cardOpacity` looks different between the views.
 
-The month grid always shows six week rows of whole weeks around the current
-month, so days from the neighbouring months appear at the edges, slightly dimmed.
+The month grid shows whole weeks around the current month, four to six rows
+depending on the month, so days from the neighbouring months appear at the edges,
+slightly dimmed.
 The week starts on Sunday when the app language is English or Brazilian
 Portuguese, and on Monday in German and both Norwegian languages. Weekday and
 month names follow the language, and automatic mode uses 24-hour times in every
@@ -78,7 +79,7 @@ Use **Event font size** (`Termin-Schriftgröße`, 60–200 %) to nudge it.
 | --- | --- |
 | `limit` | How many events the list shows in total, and in agenda view how many per day. 1–15, 20, 25, 50, 100 or all, default 5. `0` stands for all. |
 | `monthPerDay` | Month view only: `auto`, `all`, or a fixed number 1–12 (the slider appears when you pick **Fixed number**). Default `auto`. |
-| `days` | How far ahead to look, 1–90 days, default 30. Four buttons set the usual ranges: 3 days, a week, two weeks, a month. Hidden in month view, which always fetches its own six-week window. |
+| `days` | How far ahead to look, 1–90 days, default 30. Four buttons set the usual ranges: 3 days, a week, two weeks, a month. Hidden in month view, which always fetches the weeks it shows. |
 
 `auto` measures the real cell height and fits as many rows as physically go in,
 which is why the same layout shows more events on a big monitor. `all` shows
