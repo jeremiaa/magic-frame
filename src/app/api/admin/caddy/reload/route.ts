@@ -8,7 +8,7 @@ import {
 } from "@/lib/auth/dal";
 import { getCaddyConfig } from "@/lib/caddy/store";
 import { generateCaddyfile } from "@/lib/caddy/generate";
-import { writeAndReload } from "@/lib/caddy/admin";
+import { writeAndReload, caddyAbsent, CADDY_ABSENT_ERROR } from "@/lib/caddy/admin";
 import { isAddonMode } from "@/lib/runtime/addon";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +22,9 @@ export async function POST() {
         { error: "Im Home-Assistant-Add-on übernimmt der Supervisor Proxy und HTTPS." },
         { status: 400 },
       );
+    }
+    if (await caddyAbsent()) {
+      return NextResponse.json({ error: CADDY_ABSENT_ERROR }, { status: 400 });
     }
     const cfg = await getCaddyConfig();
     const { caddyfile, warnings } = await generateCaddyfile(cfg);

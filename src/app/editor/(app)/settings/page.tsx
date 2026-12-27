@@ -1520,15 +1520,18 @@ function CaddyCard() {
   const [showFile, setShowFile] = useState(false);
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
   // Als Home-Assistant-Add-on läuft kein eigenes Caddy — der Supervisor macht
-  // Proxy und HTTPS. Die Route meldet das; dann zeigen wir statt der Felder
-  // eine Erklärung, damit niemand etwas einstellt, das nichts bewirkt.
-  const [addonMode, setAddonMode] = useState(false);
+  // Proxy und HTTPS. Auch anderswo kann es fehlen, etwa auf TrueNAS (#156). Die
+  // Route meldet beides; dann zeigen wir statt der Felder eine Erklärung, damit
+  // niemand etwas einstellt, das nichts bewirkt.
+  const [absent, setAbsent] = useState<null | "addon" | "none">(null);
 
   async function load() {
     try {
       const r = await fetch("/api/admin/caddy", { cache: "no-store" });
       const d = await r.json();
-      if (d.addonMode) { setAddonMode(true); return; }
+      const why = d.addonMode ? "addon" : d.noCaddy ? "none" : null;
+      setAbsent(why);
+      if (why) return;
       if (d.providers) setProviders(d.providers);
       if (d.config) setCfg((c) => ({ ...c, ...d.config, providerConfig: d.config.providerConfig ?? {} }));
       if (d.status) setStatus(d.status);
@@ -1611,7 +1614,7 @@ function CaddyCard() {
 
   // Add-on-Betrieb: Home Assistant macht Proxy und HTTPS selbst. Statt Felder
   // anzubieten, die nichts bewirken, erklären wir das kurz.
-  if (addonMode) {
+  if (absent === "addon") {
     return (
       <Card
         icon={<Globe size={18} />}
@@ -1623,6 +1626,23 @@ function CaddyCard() {
         <p className="text-sm text-[var(--mf-fg)]/60 leading-relaxed">
           {t(
             "Magic Frame läuft als Home-Assistant-Add-on. Reverse-Proxy und HTTPS macht dort Home Assistant selbst — ein eigenes Caddy ist nicht dabei. Für Zugriff von außen nutze die Fernzugriff-Einstellungen von Home Assistant.",
+          )}
+        </p>
+      </Card>
+    );
+  }
+  if (absent === "none") {
+    return (
+      <Card
+        icon={<Globe size={18} />}
+        iconTint="white"
+        title={t("HTTPS (Caddy Reverse-Proxy)")}
+        badge={{ label: "nicht dabei", tone: "zinc" }}
+        desc={t("Dieses Magic Frame läuft ohne das mitgelieferte Caddy.")}
+      >
+        <p className="text-sm text-[var(--mf-fg)]/60 leading-relaxed">
+          {t(
+            "Domain und Zertifikat stellst du deshalb in deinem eigenen Reverse-Proxy ein, etwa Traefik oder nginx. Trag die Adresse, unter der Magic Frame dann erreichbar ist, als APP_BASE_URL ein.",
           )}
         </p>
       </Card>

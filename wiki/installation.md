@@ -216,7 +216,8 @@ by `docker compose up -d`.
 | `MS_CLIENT_ID`, `MS_CLIENT_SECRET` | Microsoft 365 Calendar. See [Calendars](calendars.md). |
 | `OPENWEATHERMAP_API_KEY` | Only if a weather widget uses the OpenWeatherMap provider. See [Weather providers](weather-providers.md). |
 | `MAGIC_FRAME_UPDATE_REPO` | Which GitHub repository the update banner watches. Default `jeremiaa/magic-frame`; change it if you maintain a fork. |
-| `CADDY_ADMIN_URL` | How the app reaches Caddy to reload it. Only change it if Caddy runs outside the stack. |
+| `CADDY_ADMIN_URL` | How the app reaches Caddy to reload it. Only change it if Caddy runs outside the stack. Leave it out if you run Magic Frame [without Caddy](hosting-and-domain.md#without-the-built-in-caddy). |
+| `TRUSTED_PROXY_HOPS` | How many reverse proxies sit in front of the app. Default `1`, the built-in Caddy. `2` with one of your own in front of it, `0` with none at all. |
 
 There is deliberately **no `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env.example`**.
 The first account is created in the browser on first visit, so your password
@@ -356,7 +357,8 @@ to a dynamic StorageClass such as k3s's `local-path` instead.
 namespace, secrets, Postgres, the app and an Ingress. It makes one deliberate
 change from the Compose stack — **Caddy is dropped**, and TLS is left to your
 ingress controller and cert-manager, which is the normal way to do it on
-Kubernetes. The in-app domain and TLS settings do nothing in that arrangement.
+Kubernetes. The HTTPS card in the settings says so in that arrangement, see
+[Without the built-in Caddy](hosting-and-domain.md#without-the-built-in-caddy).
 
 Two things that catch people out there:
 

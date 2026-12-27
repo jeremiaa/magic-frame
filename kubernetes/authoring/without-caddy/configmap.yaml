@@ -12,7 +12,7 @@ data:
   # ADMIN_PASSWORD steht bewusst NICHT hier, sondern nur in secret.yaml —
   # eine ConfigMap kann jeder lesen, der ConfigMaps auflisten darf.
   APP_BASE_URL: ""
-  CADDY_ADMIN_URL: "http://magic-frame-caddy:2019"
+  CADDY_ADMIN_URL: ""
   COOKIE_SECURE: ""
   GOOGLE_CLIENT_ID: ""
   GOOGLE_CLIENT_SECRET: ""

@@ -124,7 +124,7 @@ for (const p of OPEN) ok(openFound.has(p), `${p} is on the allow-list but no suc
 // The ones that matter most, spelled out — so a reader sees them here.
 for (const p of [
   '/view/1', '/view/kitchen', '/editor', '/editor/views/1', '/handoff',
-  '/api/layout/get', '/api/dashboards', '/api/weather', '/api/calendar', '/api/version',
+  '/api/layout/get', '/api/dashboards', '/api/weather', '/api/calendar', '/api/version', '/api/health',
   '/api/wallpaper/immich/playlist', '/api/wallpaper/webdav/playlist',
   '/api/auth/setup', '/api/auth/password', '/api/auth/shortcut-token',
   '/api/admin/tunnel', '/api/admin/ddns/tick', '/api/devices/refresh', '/api/timers',

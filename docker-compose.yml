@@ -47,6 +47,7 @@ services:
       - MS_CLIENT_SECRET=${MS_CLIENT_SECRET:-}
       - OPENWEATHERMAP_API_KEY=${OPENWEATHERMAP_API_KEY:-}
       # Caddy-Admin-API für Reloads. Standard-URL des Sidecar-Containers.
+      # Wer den caddy-Dienst weglässt, nimmt auch diese Zeile heraus.
       - CADDY_ADMIN_URL=${CADDY_ADMIN_URL:-http://caddy:2019}
       # Notbremse für die Entitäts-Erlaubnisliste von /api/ha/action (auf "1"
       # setzen hebt sie auf). Muss HIER stehen und nicht nur in der .env: der

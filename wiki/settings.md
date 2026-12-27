@@ -253,7 +253,9 @@ when you already run your own reverse proxy.
 the HTTPS card replaces itself with a short explanation instead of showing any
 fields. Home Assistant does the proxying and the certificate there, so there is
 nothing for this card to configure. See
-[The Home Assistant add-on](home-assistant-addon.md).
+[The Home Assistant add-on](home-assistant-addon.md). The same happens wherever
+Magic Frame runs [without its Caddy](hosting-and-domain.md#without-the-built-in-caddy),
+installed from the TrueNAS catalog for example.
 
 ---
 

@@ -433,6 +433,56 @@ Frame's own certificate handling switched off.
    docker compose up -d
    ```
 
+### Without the built-in Caddy
+
+Some installations leave Caddy out altogether: the one from the TrueNAS app
+catalog, Kubernetes with your own ingress controller, or a Compose file you
+wrote yourself. The browser, or your own proxy, then talks to the `app`
+container directly.
+
+- **The port** is 3000 unless the `PORT` environment variable says otherwise.
+- **Do not set `CADDY_ADMIN_URL`.** The HTTPS card then says that Caddy is not
+  included, instead of offering a domain and a certificate it cannot deliver.
+  With the variable set, a Caddy that does not answer counts as a fault and the
+  card shows it as *not reachable*.
+- **Say how many proxies are in front,** so that the lock against password
+  guessing sees the right address:
+
+  | In front of the app | `TRUSTED_PROXY_HOPS` |
+  | --- | --- |
+  | Nothing, browsers connect straight to its port | `0` |
+  | One proxy | `1`, the default |
+  | Two proxies, one behind the other | `2` |
+
+  With `0` Magic Frame takes the address of the connection itself. Whatever
+  `X-Real-IP` or `X-Forwarded-For` says was written by the caller then, who
+  could otherwise dodge the lock or lock somebody else out.
+
+  A proxy has to pass the caller's address on in one of those two headers.
+  Traefik, Caddy and nginx Proxy Manager do so by themselves. Plain nginx needs
+  `proxy_set_header X-Real-IP $remote_addr;` — without it everybody behind it
+  looks like one address.
+- **`APP_BASE_URL` and `COOKIE_SECURE`** work as described above.
+
+### Checking that it is running
+
+`GET /api/health` answers `200` and `{"status":"ok"}` when the server is up and
+its database responds, and `503` when the database does not. It needs no
+sign-in and says nothing else, which makes it the right address for a container
+health check, a readiness probe or a monitor such as Uptime Kuma. It is closed
+to anybody coming in through the [tunnel](#remote-access-with-one-click).
+
+```yaml
+healthcheck:
+  test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+  interval: 30s
+  timeout: 5s
+  start_period: 60s
+```
+
+For a Kubernetes *liveness* probe take `/api/version` instead. It does not ask
+the database, and restarting Magic Frame does not bring a database back.
+
 ### `APP_UPSTREAM`
 
 Only relevant if you keep Magic Frame's Caddy but the application container is

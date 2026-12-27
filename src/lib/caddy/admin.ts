@@ -159,6 +159,21 @@ export async function fetchCaddyStatus(): Promise<{
   }
 }
 
+/**
+ * Läuft Magic Frame hier ohne sein Caddy — aus dem TrueNAS-Katalog, auf
+ * Kubernetes, mit eigener Compose-Datei (#156)? Dann nennt CADDY_ADMIN_URL
+ * niemand, und an der üblichen Adresse antwortet nichts.
+ *
+ * Ist eine Adresse genannt und sie schweigt, ist Caddy nur ausgefallen. Das ist
+ * etwas anderes und bleibt als Fehler sichtbar.
+ */
+export async function caddyAbsent(): Promise<boolean> {
+  return !process.env.CADDY_ADMIN_URL && !(await fetchCaddyStatus()).reachable;
+}
+
+/** Was beim Speichern zu hören bekommt, wer es ohne Caddy trotzdem versucht. */
+export const CADDY_ABSENT_ERROR = "Hier läuft kein Caddy mit. Domain und HTTPS stellst du in deinem eigenen Reverse-Proxy ein.";
+
 /** Maintenance: liefert mtime des Caddyfiles — nützlich um „letzte Änderung" zu zeigen. */
 export async function caddyfileMtime(): Promise<string | null> {
   try {

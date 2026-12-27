@@ -18,6 +18,8 @@ import {
   fetchCaddyStatus,
   readCurrentCaddyfile,
   caddyfileMtime,
+  caddyAbsent,
+  CADDY_ABSENT_ERROR,
 } from "@/lib/caddy/admin";
 import {
   CADDY_DNS_PROVIDER_NAMES,
@@ -36,6 +38,10 @@ export async function GET() {
     // Felder anbietet, die nichts bewirken würden.
     if (isAddonMode()) {
       return NextResponse.json({ addonMode: true });
+    }
+    // Dasselbe überall, wo Magic Frame ohne sein Caddy läuft.
+    if (await caddyAbsent()) {
+      return NextResponse.json({ noCaddy: true });
     }
     const cfg = await getCaddyConfig();
     const state = await getCaddyState();
@@ -69,6 +75,9 @@ export async function POST(req: NextRequest) {
   }
   try {
     await verifyAdmin();
+    if (await caddyAbsent()) {
+      return NextResponse.json({ error: CADDY_ABSENT_ERROR }, { status: 400 });
+    }
     const body = await req.json().catch(() => ({}));
 
     // providerConfig pro bekannten Provider sanitisieren — alle anderen Felder
