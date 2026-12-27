@@ -8,7 +8,7 @@ FROM caddy:2-builder AS builder
 # in der UI auf "Custom Caddyfile" wechseln und sein eigenes Caddyfile schreiben.
 RUN xcaddy build \
     --with github.com/caddy-dns/cloudflare \
-    --with github.com/caddy-dns/hetzner \
+    --with github.com/caddy-dns/hetzner/v2 \
     --with github.com/caddy-dns/route53 \
     --with github.com/caddy-dns/digitalocean \
     --with github.com/caddy-dns/duckdns \

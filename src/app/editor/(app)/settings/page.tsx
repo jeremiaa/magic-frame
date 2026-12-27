@@ -1337,7 +1337,7 @@ function DDNSCard() {
 
           {status?.lastError && (
             <div className="mb-3">
-              <Banner kind="err" msg={`${t("Letzter Fehler:")} ${status.lastError}`} />
+              <Banner kind="err" msg={`${t("Letzter Fehler:")} ${t(status.lastError)}`} />
             </div>
           )}
 

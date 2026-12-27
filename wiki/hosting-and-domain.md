@@ -243,7 +243,8 @@ need a domain name you control, pointed at your home address.
 
 7. For DNS-01, pick your **DNS provider** and fill in the fields it asks for.
    Ten are built in: Cloudflare, Hetzner DNS, AWS Route 53, DigitalOcean,
-   DuckDNS, Porkbun, Namecheap, IONOS, Netcup and Linode.
+   DuckDNS, Porkbun, Namecheap, IONOS, Netcup and Linode. Hetzner needs a token
+   from its new console, see [Hetzner's new console](#hetzners-new-console).
 8. Click **Save + reload**.
 9. A green bar appears. Within a few seconds the **Status** tile at the top of
    the card changes to *TLS active* and the badge next to the card title turns
@@ -348,7 +349,7 @@ overnight — and so the certificate above can keep renewing.
    | Provider | Fields it asks for |
    | --- | --- |
    | **Cloudflare** | API token (needs Zone:Read and DNS:Edit for the zone), zone, and the record name as a full name such as `home.example.com`. |
-   | **Hetzner DNS** | Auth API token from the DNS console, zone, and the record name — full name, or just the sub-name, or `@` for the domain itself. |
+   | **Hetzner DNS** | API token from the Hetzner Console (see [below](#hetzners-new-console)), zone, and the record name — full name, or just the sub-name, or `@` for the domain itself. |
    | **Generic (URL / DynDNS v2)** | One update address, for anything that speaks the classic DynDNS protocol: Strato, No-IP, DuckDNS, IONOS and most routers' own services. Optionally, the words in the reply that mean "changed" and "already correct" — the defaults are `good` and `nochg`. |
 
 4. Fill in the fields. Each provider keeps its own set, so switching provider to
@@ -387,6 +388,38 @@ Some details:
   Hetzner here and then choose the same provider for a DNS-01 certificate, the
   HTTPS card fills the token in for you rather than asking again. The card says
   so with a green line under the provider dropdown.
+
+### Hetzner's new console
+
+Hetzner has closed its old DNS Console and the interface behind it. Magic Frame
+uses the new one since 1.5.18, for dynamic DNS and for DNS-01 certificates. If
+you set Hetzner up before that, it needs two things from you:
+
+1. **The zone has to be in the [Hetzner Console](https://console.hetzner.com).**
+2. **A new token.** Tokens from the old DNS Console no longer work. In the
+   Hetzner Console, open the project that holds the zone, go to
+   `Security → API tokens` and create one with **Read & Write**. Paste it into
+   the Dynamic DNS card and save. If you once typed a token into the HTTPS card
+   too, replace it there as well, because that one goes first.
+
+Such a token reaches everything in its project, servers included. If you run
+servers at Hetzner too, a project of its own for your DNS zones keeps the two
+apart.
+
+When Magic Frame points a name at your connection, that name leads there and
+nowhere else: other addresses under the same name are replaced. Its lifetime
+(TTL) and its comment stay as you set them.
+
+A certificate takes at least half a minute with Hetzner. Magic Frame gives the
+name servers 30 seconds to learn the record before it looks for it. In a custom
+Caddyfile, put the token on the same line, and add the wait yourself:
+
+```
+tls {
+    dns hetzner {env.HETZNER_TOKEN}
+    propagation_delay 30s
+}
+```
 
 ---
 

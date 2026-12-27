@@ -1767,11 +1767,18 @@ export const NN: Record<string, string> = {
   "Token braucht Zone:Read + DNS:Edit für die Zone.":
     "Tokenet treng Zone:Read + DNS:Edit for sona.",
   "Hetzner DNS": "Hetzner DNS",
-  "Hetzner DNS via Auth-API-Token (in der Hetzner-DNS-Konsole erstellbar).":
-    "Hetzner DNS via Auth-API-token (kan opprettast i Hetzner DNS-konsollen).",
-  "Auth-API-Token": "Auth-API-token",
-  "DNS-Console → Access Tokens → neuer Token.":
-    "DNS-konsoll → Access Tokens → nytt token.",
+  "Hetzner DNS über ein API-Token aus der Hetzner Console.":
+    "Hetzner DNS med eit API-token frå Hetzner Console.",
+  "Hetzner Console → Projekt mit der Zone → Sicherheit → API-Tokens, mit „Lesen & Schreiben“. Tokens der früheren DNS-Console gelten nicht mehr.":
+    "Hetzner Console → prosjektet med sona → Security → API tokens, med «Read & Write». Token frå den tidlegare DNS-konsollen verkar ikkje lenger.",
+  "Hetzner kennt dieses Token nicht. Es muss aus der Hetzner Console stammen, die Tokens der früheren DNS-Console gelten nicht mehr.":
+    "Hetzner kjenner ikkje dette tokenet. Det må kome frå Hetzner Console; token frå den tidlegare DNS-konsollen verkar ikkje lenger.",
+  "Das Hetzner-Token darf nur lesen. Es braucht „Lesen & Schreiben“.":
+    "Hetzner-tokenet kan berre lesa. Det treng «Read & Write».",
+  "Hetzner findet die Zone nicht. Sie muss im selben Projekt liegen wie das Token.":
+    "Hetzner finn ikkje sona. Ho må liggja i same prosjekt som tokenet.",
+  "Hetzner hat die neue Adresse angenommen, aber noch nicht eingetragen.":
+    "Hetzner har godteke den nye adressa, men ikkje lagt henne inn enno.",
   "Record-Name (FQDN oder Sub)": "Record-namn (FQDN eller sub)",
   "FQDN oder Sub-Name relativ zur Zone. „@\" = Apex.":
     "FQDN eller sub-namn relativt til sona. «@» = apex.",
@@ -1810,8 +1817,8 @@ export const NN: Record<string, string> = {
   "Linode": "Linode",
   "Cloudflare API-Token mit Zone:Read + DNS:Edit. Identisch zum DDNS-Token.":
     "Cloudflare API-token med Zone:Read + DNS:Edit. Identisk med DDNS-tokenet.",
-  "Hetzner DNS Console → Access Tokens. Identisch zum DDNS-Token.":
-    "Hetzner DNS Console → Access Tokens. Identisk med DDNS-tokenet.",
+  "Hetzner Console → Projekt mit der Zone → Sicherheit → API-Tokens, mit „Lesen & Schreiben“. Identisch zum DDNS-Token.":
+    "Hetzner Console → prosjektet med sona → Security → API tokens, med «Read & Write». Identisk med DDNS-tokenet.",
   "AWS Access Key ID": "AWS Access Key ID",
   "AWS Secret Access Key": "AWS Secret Access Key",
   "AWS Region": "AWS-region",

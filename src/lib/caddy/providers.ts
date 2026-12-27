@@ -81,14 +81,16 @@ export const CADDY_DNS_PROVIDERS: Record<CaddyDnsProviderName, CaddyDnsProvider>
     fields: [
       {
         key: "apiToken",
-        label: "Auth-API-Token",
+        label: "API-Token",
         type: "password",
-        help: "Hetzner DNS Console → Access Tokens. Identisch zum DDNS-Token.",
+        help: "Hetzner Console → Projekt mit der Zone → Sicherheit → API-Tokens, mit „Lesen & Schreiben“. Identisch zum DDNS-Token.",
         required: true,
       },
     ],
     tlsBlock(p) {
-      return ["tls {", ...indent([`dns hetzner ${p.apiToken}`]), "}"];
+      // Hetzners Nameserver kennen einen neuen Eintrag nicht sofort. Die halbe
+      // Minute Vorlauf rät das Modul selbst (caddy-dns/hetzner, README).
+      return ["tls {", ...indent([`dns hetzner ${p.apiToken}`, "propagation_delay 30s"]), "}"];
     },
     ddnsTokenSource: (b) => ({ apiToken: b.apiToken }),
   },
