@@ -65,14 +65,18 @@ export default function DashboardView({ params }: { params: Promise<{ id: string
   // briefly empty (no cache yet) — every reload after that is instant.
   // Bytes-wise this stores only the config (source, query, interval, …),
   // not the images themselves, so image quality + size stay untouched.
-  const [wallpaperConfig, setWallpaperConfig] = useState<any>(() => {
-    if (typeof window === "undefined") return null;
+  //
+  // The config travels with the id of the view it belongs to: the album behind
+  // it is looked up by that id. Sent to another view (TV Sync, HA), a display
+  // used to take over the new settings but keep asking for its own view's
+  // pictures.
+  const [wallpaper, setWallpaper] = useState<{ viewId: string; config: any }>(() => {
+    let config: any = null;
     try {
-      const cached = localStorage.getItem(`mf-wallpaper-${dashboardId}`);
-      return cached ? JSON.parse(cached) : null;
-    } catch {
-      return null;
-    }
+      const cached = typeof window === "undefined" ? null : localStorage.getItem(`mf-wallpaper-${dashboardId}`);
+      config = cached ? JSON.parse(cached) : null;
+    } catch { /* no cache, no problem */ }
+    return { viewId: dashboardId, config };
   });
   const [rowHeight, setRowHeight] = useState(40);
   const [userHiddenWidgets, setUserHiddenWidgets] = useState<Record<string, boolean>>({});
@@ -464,9 +468,12 @@ export default function DashboardView({ params }: { params: Promise<{ id: string
   }, [effectiveDashboardId]);
 
   const fetchLayout = async () => {
+    const viewId = effectiveIdRef.current;
     try {
-      const res = await fetch(`/api/layout/get?dashboardId=${effectiveIdRef.current}&t=${Date.now()}`, { cache: 'no-store' });
+      const res = await fetch(`/api/layout/get?dashboardId=${viewId}&t=${Date.now()}`, { cache: 'no-store' });
       const data = await res.json();
+      // Inzwischen auf eine andere Ansicht geschickt: Diese Antwort kommt zu spät.
+      if (viewId !== effectiveIdRef.current) return;
       // Array (auch leer) = gültiges Layout des Views → übernehmen. Ein leeres
       // Array ist ein bewusst geleerter View und darf NICHT die Defaults
       // zurückholen (#27). Nur null (Dashboard existiert nicht) löst den
@@ -488,14 +495,16 @@ export default function DashboardView({ params }: { params: Promise<{ id: string
             return changed ? nextHidden : prev;
         });
 
+        // A view without a wallpaper of its own must not inherit the one of the
+        // view that was on screen before it.
+        setWallpaper((prev) => prev.viewId === viewId && (!data.wallpaper || objectsEqual(prev.config, data.wallpaper)) ? prev : { viewId, config: data.wallpaper ?? null });
         if (data.wallpaper) {
-           setWallpaperConfig((prev: any) => objectsEqual(prev, data.wallpaper) ? prev : data.wallpaper);
            // Stash the config so the next reload starts on the right
            // wallpaper source immediately. Only the config, not the image
            // bytes — original resolution + source quality stay 1:1.
            try {
              localStorage.setItem(
-               `mf-wallpaper-${effectiveIdRef.current}`,
+               `mf-wallpaper-${viewId}`,
                JSON.stringify(data.wallpaper),
              );
            } catch {
@@ -606,7 +615,9 @@ export default function DashboardView({ params }: { params: Promise<{ id: string
   // die Live-Vorschau im Editor (#42), damit beide nie auseinanderlaufen.
   const renderWidgetContent = (type: string, config: any, id: string) =>
     renderWidget(type, config, {
-      dashboardId,
+      // The image tile looks its album up by view, so it needs the one on
+      // screen. Messages and timers keep listening for the display's own view.
+      dashboardId: type === "ImageWidget.tsx" ? effectiveDashboardId : dashboardId,
       // Passed so a Buttons widget can hide itself after acting (pop-up close).
       widgetId: id,
       onVisibilityChange: (isVisible) =>
@@ -625,7 +636,7 @@ export default function DashboardView({ params }: { params: Promise<{ id: string
         stellt sie allen Widgets bereit, die kein festes Theme haben. */}
     <ViewThemeScope settings={viewSettings}>
     <div className="relative w-screen h-screen overflow-hidden text-white font-sans bg-black">
-      <WallpaperEngine dashboardId={dashboardId} config={wallpaperConfig} advanceSignal={wallpaperAdvanceSeq} />
+      <WallpaperEngine dashboardId={wallpaper.viewId} config={wallpaper.config} advanceSignal={wallpaperAdvanceSeq} />
       {/* Weihnachten und Silvester (View-Einstellungen): eine Ebene hinter den
           Kacheln, eine darüber — beide lassen jede Berührung durch. Aus = nichts. */}
       <FestiveLayer settings={viewSettings?.festive} placement="back" />
