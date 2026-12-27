@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ImageIcon } from "lucide-react";
+import BlurFill from "@/components/BlurFill";
 import { useT } from "@/lib/i18n/LocaleProvider";
 
 type Slide = { id: string; url: string };
@@ -86,17 +87,36 @@ export default function ImageWidget({ config, dashboardId }: { config?: any; das
     return () => clearInterval(id);
   }, [slides.length, intervalSec]);
 
-  // Crossfade: neues Bild in den inaktiven Slot, dann nach einem Paint umschalten
+  // Crossfade: erst laden, dann in den inaktiven Slot, dann nach einem Paint
+  // umschalten. Ohne das Laden davor blendete bei langsamer Quelle das vorletzte
+  // Bild ein und sprang dann auf das richtige um.
   useEffect(() => {
     const cur = slides[idx];
     if (!cur || cur.id === lastId.current) return;
-    lastId.current = cur.id;
-    if (active === "A") setSlotB(cur);
-    else setSlotA(cur);
-    const r = requestAnimationFrame(() =>
-      requestAnimationFrame(() => setActive(active === "A" ? "B" : "A")),
-    );
-    return () => cancelAnimationFrame(r);
+    let raf = 0;
+    const next = new Image();
+    const swap = () => {
+      clearTimeout(failsafe);
+      next.onload = null;
+      lastId.current = cur.id;
+      if (active === "A") setSlotB(cur);
+      else setSlotA(cur);
+      raf = requestAnimationFrame(() => {
+        raf = requestAnimationFrame(() => setActive(active === "A" ? "B" : "A"));
+      });
+    };
+    // Manche TV-Browser melden bei großen Bildern weder Erfolg noch Fehler.
+    const failsafe = setTimeout(swap, 4000);
+    next.onload = swap;
+    // Lädt es nicht, bleibt das alte Bild stehen und das nächste ist dran.
+    next.onerror = () => clearTimeout(failsafe);
+    next.src = cur.url;
+    return () => {
+      clearTimeout(failsafe);
+      next.onload = null;
+      next.onerror = null;
+      cancelAnimationFrame(raf);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idx, slides]);
 
@@ -131,11 +151,7 @@ export default function ImageWidget({ config, dashboardId }: { config?: any; das
     data && (
       <div key={slot} className="absolute inset-0" style={slotStyle(slot)}>
         {isBlurFill && (
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full mf-blur-fill"
-            style={{ backgroundImage: `url("${data.url}")` }}
-          />
+          <BlurFill key={data.url} url={data.url} />
         )}
         <img
           src={data.url}

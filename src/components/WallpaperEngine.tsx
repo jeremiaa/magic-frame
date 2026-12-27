@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import BlurFill from "@/components/BlurFill";
 import { BUNDLED_WALLPAPERS } from "@/lib/wallpaper-engine/bundled";
 import { generatedUrls, loadOneByOne } from "@/lib/wallpaper-engine/generated";
 import { playableImageUrls } from "@/lib/wallpaper-engine/image-urls";
@@ -204,7 +205,7 @@ export default function WallpaperEngine({
         stop();
       };
     }
-  }, [config, locale]);
+  }, [config, dashboardId, locale]);
 
   useEffect(() => {
     if (images.length === 0) return;
@@ -415,11 +416,7 @@ export default function WallpaperEngine({
   return (
     <div className="absolute inset-0 overflow-hidden bg-black z-0">
       {isBlurFill && currentImage ? (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full mf-blur-fill"
-          style={{ backgroundImage: `url("${currentImage.url}")` }}
-        />
+        <BlurFill url={currentImage.url} />
       ) : null}
       {splitMode !== "off" ? (
         <SplitSlideshow
@@ -859,11 +856,8 @@ function Tile({
   return (
     <div className={`relative overflow-hidden ${className}`}>
       {blurFill && (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full mf-blur-fill"
-          style={{ backgroundImage: `url("${im.url}")` }}
-        />
+        // Neu statt überdeckt: Der Slot blendet als Ganzes ein, das vorige Bild gehört nicht hinein.
+        <BlurFill key={im.url} url={im.url} />
       )}
       <img src={im.url} alt="" className={`absolute inset-0 w-full h-full ${fitClass}`} decoding="async" />
       {caption}
