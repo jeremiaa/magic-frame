@@ -113,7 +113,7 @@ const DASHBOARDS = [
   {
     id: 'split',
     name: 'Photo frame',
-    wallpaper: { source: 'immich', immichMode: 'album', immichAlbumId: 'alb-family', intervalSec: 90, splitMode: 'auto', fit: 'blur', showMetadata: true, metaShowDate: true, metaShowLocation: true, metaPosition: 'right', metaFontSize: 11 },
+    wallpaper: { source: 'immich', immichMode: 'album', immichAlbumId: 'alb-portraits', intervalSec: 90, splitMode: 'auto', fit: 'blur', showMetadata: true, metaShowDate: true, metaShowLocation: true, metaPosition: 'right', metaFontSize: 11 },
     widgets: [],
   },
 ];

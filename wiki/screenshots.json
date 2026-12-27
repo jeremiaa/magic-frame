@@ -26,8 +26,8 @@
         }
       ],
       "takenAt": {
-        "src/app/view/[id]/page.tsx": "78bd1d58f351",
-        "src/components/WallpaperEngine.tsx": "33c85e564dcb"
+        "src/app/view/[id]/page.tsx": "8a415b3a13e3",
+        "src/components/WallpaperEngine.tsx": "d134f9fbf356"
       }
     },
     {
@@ -389,7 +389,7 @@
       ],
       "element": ".react-grid-item",
       "takenAt": {
-        "src/components/widgets/ImageWidget.tsx": "45ae1ffa52cc"
+        "src/components/widgets/ImageWidget.tsx": "07c9fc887a38"
       }
     },
     {
@@ -508,7 +508,7 @@
         }
       ],
       "takenAt": {
-        "src/components/WallpaperEngine.tsx": "33c85e564dcb"
+        "src/components/WallpaperEngine.tsx": "d134f9fbf356"
       }
     },
     {
@@ -532,8 +532,8 @@
         }
       ],
       "takenAt": {
-        "src/app/view/[id]/page.tsx": "78bd1d58f351",
-        "src/components/WallpaperEngine.tsx": "33c85e564dcb"
+        "src/app/view/[id]/page.tsx": "8a415b3a13e3",
+        "src/components/WallpaperEngine.tsx": "d134f9fbf356"
       }
     },
     {
@@ -556,7 +556,7 @@
         }
       ],
       "takenAt": {
-        "src/app/view/[id]/page.tsx": "78bd1d58f351"
+        "src/app/view/[id]/page.tsx": "8a415b3a13e3"
       }
     },
     {
@@ -910,7 +910,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/settings/page.tsx": "503f2be991e6"
+        "src/app/editor/(app)/settings/page.tsx": "91e4c4b51305"
       }
     },
     {
@@ -935,7 +935,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/settings/page.tsx": "503f2be991e6"
+        "src/app/editor/(app)/settings/page.tsx": "91e4c4b51305"
       }
     },
     {
@@ -960,7 +960,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/settings/page.tsx": "503f2be991e6"
+        "src/app/editor/(app)/settings/page.tsx": "91e4c4b51305"
       }
     },
     {
@@ -985,7 +985,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/settings/page.tsx": "503f2be991e6"
+        "src/app/editor/(app)/settings/page.tsx": "91e4c4b51305"
       }
     },
     {
@@ -1010,7 +1010,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/settings/page.tsx": "503f2be991e6"
+        "src/app/editor/(app)/settings/page.tsx": "91e4c4b51305"
       }
     },
     {
@@ -1035,7 +1035,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/settings/page.tsx": "503f2be991e6"
+        "src/app/editor/(app)/settings/page.tsx": "91e4c4b51305"
       }
     },
     {
@@ -1066,7 +1066,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/settings/page.tsx": "503f2be991e6"
+        "src/app/editor/(app)/settings/page.tsx": "91e4c4b51305"
       },
       "element": "div.rounded-2xl:has(h2:text-is(\"MCP server for AI agents\"))"
     },
@@ -1098,7 +1098,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/settings/page.tsx": "503f2be991e6"
+        "src/app/editor/(app)/settings/page.tsx": "91e4c4b51305"
       },
       "element": "div.rounded-2xl:has(h2:text-is(\"Remote access\"))"
     },
@@ -1130,7 +1130,7 @@
         }
       ],
       "takenAt": {
-        "src/app/editor/(app)/settings/page.tsx": "503f2be991e6"
+        "src/app/editor/(app)/settings/page.tsx": "91e4c4b51305"
       },
       "element": "div.rounded-2xl:has(h2:text-is(\"Dynamic DNS (DDNS)\"))"
     },
@@ -1199,7 +1199,7 @@
         }
       ],
       "takenAt": {
-        "src/components/WallpaperEngine.tsx": "33c85e564dcb"
+        "src/components/WallpaperEngine.tsx": "d134f9fbf356"
       }
     },
     {
@@ -1219,7 +1219,7 @@
         }
       ],
       "takenAt": {
-        "src/components/WallpaperEngine.tsx": "33c85e564dcb"
+        "src/components/WallpaperEngine.tsx": "d134f9fbf356"
       }
     },
     {
@@ -1240,8 +1240,8 @@
         }
       ],
       "takenAt": {
-        "src/components/WallpaperEngine.tsx": "33c85e564dcb",
-        "src/app/view/[id]/page.tsx": "78bd1d58f351"
+        "src/components/WallpaperEngine.tsx": "d134f9fbf356",
+        "src/app/view/[id]/page.tsx": "8a415b3a13e3"
       }
     },
     {

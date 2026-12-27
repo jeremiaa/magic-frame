@@ -142,6 +142,11 @@ const ALBUMS = [
   { id: 'alb-kids', albumName: 'Kids — school year', assetCount: 611 },
 ];
 
+// Portrait photos only. A split view starts with single pictures as long as
+// there are more of those than pairs, so the photo of it never showed a split.
+// Not in the album list, or every picture of an album picker would change.
+const PORTRAITS = { id: 'alb-portraits', albumName: 'Portraits', assetCount: 24 };
+
 const PEOPLE = [
   { id: 'per-alex', name: 'Alex' },
   { id: 'per-sam', name: 'Sam' },
@@ -191,14 +196,20 @@ createServer((req, res) => {
   // back to the metadata search. Both paths have to exist or the widget 404s.
   const alb = p.match(/^\/api\/albums\/([^/]+)$/);
   if (alb) {
-    const a = ALBUMS.find((x) => x.id === alb[1]);
+    const a = [...ALBUMS, PORTRAITS].find((x) => x.id === alb[1]);
     return a ? json(res, { ...a, assets: [] }) : json(res, { message: 'Album not found.' }, 404);
   }
   if (p === '/api/people') return json(res, { people: PEOPLE.map((x) => ({ ...x, isHidden: false, thumbnailPath: '' })), total: PEOPLE.length, hasNextPage: false, hidden: 0 });
 
   if (p === '/api/search/metadata' && req.method === 'POST') {
-    const items = Array.from({ length: 24 }, (_, i) => asset(i));
-    return json(res, { assets: { items, count: items.length, nextPage: null } });
+    let body = '';
+    req.on('data', (d) => (body += d));
+    req.on('end', () => {
+      const step = body.includes(PORTRAITS.id) ? 3 : 1;
+      const items = Array.from({ length: 24 }, (_, i) => asset(i * step));
+      json(res, { assets: { items, count: items.length, nextPage: null } });
+    });
+    return;
   }
 
   const m = p.match(/^\/api\/assets\/([^/]+)\/thumbnail/);
