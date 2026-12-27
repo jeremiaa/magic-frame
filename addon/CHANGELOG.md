@@ -14,6 +14,17 @@ scripts/check-wiki.mjs prüft, dass die Version aus package.json hier steht.
 
 What each version changes, in short. The full notes are on the [releases page](https://github.com/jeremiaa/magic-frame/releases).
 
+## 1.5.18
+
+- Dynamic DNS updates by itself. Until now only the "Update now" button did. If you once ticked "DDNS active" and something else keeps that record up to date, your router for example, untick it before you update.
+- Hetzner works again as a DNS provider, but needs a new token, because Hetzner closed its old DNS Console. Built from Hetzner's documentation, not tried on a real account yet.
+- Photos that do not fill the screen get their soft edges on older browsers and photo frames too. Before, the edges were sharp or black there. By @Thaeroon.
+- A display that is switched to another view shows the pictures of that view. Before, it kept showing those of its own.
+- The Image tile waits for the next picture before it fades. With a slow source it used to jump back to an older one first.
+- `/api/health` tells a monitor whether the server and its database are up, without a sign-in.
+
+[Full notes for 1.5.18](https://github.com/jeremiaa/magic-frame/releases/tag/v1.5.18)
+
 ## 1.5.17
 
 - **New: a Web page tile** that shows any page on a view, a Google Calendar embed for example. By @sth2258.
