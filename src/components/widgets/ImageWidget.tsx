@@ -131,12 +131,10 @@ export default function ImageWidget({ config, dashboardId }: { config?: any; das
     data && (
       <div key={slot} className="absolute inset-0" style={slotStyle(slot)}>
         {isBlurFill && (
-          <img
-            src={data.url}
-            alt=""
+          <div
             aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110"
-            decoding="async"
+            className="absolute inset-0 w-full h-full mf-blur-fill"
+            style={{ backgroundImage: `url("${data.url}")` }}
           />
         )}
         <img

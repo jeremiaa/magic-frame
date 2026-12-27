@@ -415,12 +415,10 @@ export default function WallpaperEngine({
   return (
     <div className="absolute inset-0 overflow-hidden bg-black z-0">
       {isBlurFill && currentImage ? (
-        <img
-          src={currentImage.url}
-          alt=""
+        <div
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110"
-          decoding="async"
+          className="absolute inset-0 w-full h-full mf-blur-fill"
+          style={{ backgroundImage: `url("${currentImage.url}")` }}
         />
       ) : null}
       {splitMode !== "off" ? (
@@ -861,12 +859,10 @@ function Tile({
   return (
     <div className={`relative overflow-hidden ${className}`}>
       {blurFill && (
-        <img
-          src={im.url}
-          alt=""
+        <div
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110"
-          decoding="async"
+          className="absolute inset-0 w-full h-full mf-blur-fill"
+          style={{ backgroundImage: `url("${im.url}")` }}
         />
       )}
       <img src={im.url} alt="" className={`absolute inset-0 w-full h-full ${fitClass}`} decoding="async" />

@@ -179,6 +179,13 @@ body {
 }
 .mf-status-alert { animation: mf-status-alert 2.4s ease-in-out infinite; }
 
+.mf-blur-fill {
+  background-size: cover;
+  background-position: center;
+  filter: blur(40px);
+  transform: scale(1.1);
+}
+
 /* Sanft driftender Farbverlauf für das Notification-Tint-Design. */
 @keyframes mf-tint-drift {
   from { background-position: 0% 50%; }
