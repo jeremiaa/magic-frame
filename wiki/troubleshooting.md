@@ -283,12 +283,14 @@ that account for an hour.
   locks anyway; if you are already in on another device, go to
   `Settings → Security`, find the entry under **Active locks** and press
   **Release**.
-- **If the list shows `unknown` instead of addresses**, the proxy in front is
-  not passing one on. Only the per-account lock is working, and the per-address
-  one is skipped on purpose rather than filing everyone under one entry. Open
-  `Settings → Hosting & network` and press save once — that rewrites the
-  Caddyfile with the header. [Users and security](users-and-security.md)
-  explains the rest, including setups with your own proxy in front.
+- **If the list shows `unknown` instead of addresses**, `TRUSTED_PROXY_HOPS` is
+  higher than the number of proxies the request really came through. Only the
+  per-account lock is working then, and the per-address one is skipped on
+  purpose rather than filing everyone under one entry.
+- **If everybody appears under the same address**, that address belongs to a
+  proxy of yours. Either it does not pass the caller's address on, or
+  `TRUSTED_PROXY_HOPS` is too low. [Users and security](users-and-security.md#where-the-address-comes-from)
+  explains which number to set.
 
 ---
 

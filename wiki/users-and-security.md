@@ -273,7 +273,8 @@ All of it is `/api/admin/security`.
 Magic Frame only knows who tried to log in if the proxy in front of it says so.
 Every reverse-proxy block it writes — with a domain or without — sets
 `X-Real-IP` from the address Caddy itself accepted the connection from, so it
-cannot be forged by a header the client sends along.
+cannot be forged by a header the client sends along. A proxy of your own may
+send `X-Forwarded-For` instead; then the last address in it counts.
 
 **If the address cannot be established, the per-address lock is skipped rather
 than guessed.** The attempt is still recorded, shown as `unknown` in the list,
@@ -286,18 +287,19 @@ Through the [built-in tunnel](hosting-and-domain.md#remote-access-with-one-click
 the address is the one Cloudflare reports for the caller. Nobody but the tunnel
 program can reach that entrance, so the report cannot be forged either.
 
-Two situations where the address cannot be established:
+Two setups in which you have to say what is in front, with
+`TRUSTED_PROXY_HOPS`:
 
-- **An old Caddyfile.** The generated file lives in a volume and is only
-  rewritten when you save the hosting settings. An installation from before
-  this changed keeps its old file until then. Open
-  `Settings → Hosting & network` and press save once; the addresses appear.
-- **Your own proxy in front.** Then `X-Real-IP` is your proxy's address and
-  everybody behind it shares one entry. Set `TRUSTED_PROXY_HOPS` to the number
-  of proxies between the internet and Magic Frame — with `2`, the second entry
+- **Your own proxy in front of the built-in Caddy.** Then `X-Real-IP` is your
+  proxy's address and everybody behind it shares one entry. Set the number of
+  proxies between the internet and Magic Frame — with `2`, the second entry
   from the right of `X-Forwarded-For` is used, which is the one your outermost
   proxy wrote. If the chain is shorter than you declared, the address is
   treated as unknown rather than guessed.
+- **No proxy at all,** because you run the app container without Caddy and open
+  its port directly. Then nobody vouches for those headers: a caller can write
+  any address into them. Set `0`, and the address of the connection counts. See
+  [Without the built-in Caddy](hosting-and-domain.md#without-the-built-in-caddy).
 
 ---
 

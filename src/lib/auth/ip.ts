@@ -39,6 +39,8 @@ export function clientIp(req: NextRequest): string | null {
     // With another proxy of your own in front, X-Real-IP is that proxy's
     // address and everyone behind it shares a bucket. Declaring how many hops
     // sit in front lets us take the right entry out of X-Forwarded-For instead.
+    // (0 = nothing in front at all: server.js has then already replaced both
+    // headers with the address of the connection.)
     const hops = Number(process.env.TRUSTED_PROXY_HOPS ?? "1");
     if (Number.isFinite(hops) && hops > 1) {
       const chain = (req.headers.get("x-forwarded-for") ?? "")
@@ -59,9 +61,9 @@ export function clientIp(req: NextRequest): string | null {
     return realIp;
   }
 
-  // No X-Real-IP: either an old Caddyfile from before this fix (the volume
-  // keeps the file until the admin saves the hosting settings once), or a
-  // setup with no proxy at all. Either way we cannot attribute the attempt.
+  // server.js fills X-Real-IP in when a proxy left it out, so this is only
+  // reached without server.js (`next dev`) or for an address that is none.
+  // Either way we cannot attribute the attempt.
   return null;
 }
 

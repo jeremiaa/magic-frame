@@ -1,6 +1,7 @@
 require('dotenv').config();
 const { createHmac } = require('crypto');
 const { createServer } = require('http');
+const { isIP } = require('net');
 const { parse } = require('url');
 const next = require('next');
 const { Server } = require('socket.io');
@@ -17,6 +18,10 @@ const handle = app.getRequestHandler();
 // Home-Assistant-Add-on — und "leer" heisst hier wörtlich: die Zeilen weiter
 // unten, die ihn brauchen, werden dann nicht einmal angelegt.
 const BASE_PATH = (process.env.MF_BASE_PATH || '').replace(/\/$/, '');
+
+// TRUSTED_PROXY_HOPS=0 heisst: Davor steht nichts, die Browser verbinden sich
+// direkt. Dann ist die Adresse der Verbindung die einzige Wahrheit.
+const NO_PROXY = (process.env.TRUSTED_PROXY_HOPS || '').trim() === '0';
 
 /**
  * Setzt den Unterpfad vor eine Anfrage, die ihn nicht trägt.
@@ -72,8 +77,18 @@ app.prepare().then(() => {
     // einzigen Scope zusammenwerfen. x-forwarded-for respektieren wir, falls
     // ein vertrauenswürdiger Reverse-Proxy davorsteht (Cloudflare-Tunnel,
     // nginx-proxy-manager, etc.) — die Lockout-Lib prüft das.
+    if (NO_PROXY) {
+      // Was hier schon drinsteht, hat der Aufrufer selbst geschrieben. Er könnte
+      // sich damit der Anmelde-Sperre entziehen oder jemand anderen aussperren.
+      delete req.headers['x-real-ip'];
+      delete req.headers['x-forwarded-for'];
+    }
     if (!req.headers['x-real-ip']) {
-      let ip = req.socket?.remoteAddress || '';
+      // Viele Proxies schicken nur X-Forwarded-For. Der letzte Eintrag darin
+      // stammt vom nächsten Proxy: die Adresse, von der er die Verbindung
+      // angenommen hat. Ohne ihn sähen alle dahinter wie einer aus.
+      const nearest = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim();
+      let ip = isIP(nearest) ? nearest : req.socket?.remoteAddress || '';
       if (ip.startsWith('::ffff:')) ip = ip.slice(7);
       if (ip) req.headers['x-real-ip'] = ip;
     }
