@@ -39,6 +39,7 @@ type HzRecord = {
 export const hetznerProvider: DdnsProvider = {
   name: "hetzner",
   label: "Hetzner DNS",
+  readsRecord: true,
   description:
     "Hetzner DNS via Auth-API-Token (in der Hetzner-DNS-Konsole erstellbar).",
   fields: [

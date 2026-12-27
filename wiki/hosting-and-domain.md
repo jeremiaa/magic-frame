@@ -365,8 +365,21 @@ check — refresh in the browser every 30 seconds, and the last error, if any,
 appears as a red bar. This is `/api/admin/ddns`, with the manual button on
 `/api/admin/ddns/update`.
 
-Two details:
+> **Up to 1.5.17 it did not run by itself.** The server turned its own timer
+> away, so the record only moved when somebody pressed **Update now**. If you
+> ticked **DDNS active** at some point and have since kept that record up to
+> date in another way — by your router, say — untick it before you update.
 
+Some details:
+
+- **A DynDNS service is only contacted when there is something to say.** Many
+  of them block a name that keeps reporting the same address. So the generic
+  provider hears from Magic Frame when the address changes, and once every 25
+  days otherwise. Cloudflare and Hetzner are asked at every interval, because
+  there Magic Frame reads the record first and only writes when it differs.
+- **When a service refuses** — a wrong password, a name that does not exist —
+  Magic Frame waits half an hour before the next try, then an hour, then two.
+  Saving the card or pressing **Update now** tries again at once.
 - **IPv4 only.** The public address is looked up from `api.ipify.org` and is
   rejected unless it is a four-part IPv4 address. There is no AAAA record
   handling.

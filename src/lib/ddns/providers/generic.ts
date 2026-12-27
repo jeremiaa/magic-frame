@@ -18,6 +18,7 @@ import type { DdnsProvider } from "../types";
 export const genericProvider: DdnsProvider = {
   name: "generic",
   label: "Generisch (URL / DynDNS v2)",
+  readsRecord: false,
   description:
     "Universell für Strato, No-IP, DuckDNS, All-Inkl, IONOS, Selfhost.de & alle DynDNS-v2-kompatiblen Dienste. URL mit {ip}-Platzhalter.",
   fields: [
@@ -81,8 +82,8 @@ export const genericProvider: DdnsProvider = {
     if (body.includes(successMarker)) {
       return { changed: true, recordIp: ip };
     }
-    // Klassische DynDNS-Fehlerkürzel
-    if (/(badauth|nohost|notfqdn|abuse|911|dnserr)/i.test(text)) {
+    // Klassische DynDNS-Fehlerkürzel. DuckDNS sagt nur „KO“, und das mit HTTP 200.
+    if (/(badauth|badagent|nohost|numhost|notfqdn|abuse|911|dnserr|!yours|!donator)/i.test(text) || /^ko$/i.test(text)) {
       throw new Error(`DDNS-Provider meldet: ${text.slice(0, 200)}`);
     }
     // Manche Provider antworten ohne "good"/"nochg" — wenn HTTP 200, nehmen wir das als changed.

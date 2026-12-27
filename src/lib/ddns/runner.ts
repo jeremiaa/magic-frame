@@ -9,6 +9,7 @@ import {
   type DdnsState,
 } from "./store";
 import { getProvider } from "./providers";
+import { afterConfirmed, afterRefused, checkDue, providerDue } from "./schedule";
 
 async function getPublicIp(): Promise<string> {
   // ipify ist klein, kostenfrei und gibt nur die IP zurück (kein JSON nötig).
@@ -32,55 +33,63 @@ export type DdnsRunResult = {
   error?: string;
 };
 
-/** Background-Tick: führt nur aus, wenn enabled + intervalMin abgelaufen. */
-export async function runDdnsTick(force = false): Promise<DdnsRunResult> {
+/** Der Takt aus server.js. Er kommt jede Minute, tut aber nur etwas, wenn das Intervall um ist. */
+export async function runDdnsTick(): Promise<DdnsRunResult> {
   const cfg = await getDdnsConfig();
-  if (!cfg.enabled && !force) return { ran: false, changed: false, ip: null, reason: "disabled" };
-  if (!isProviderConfigured(cfg)) {
-    return { ran: false, changed: false, ip: null, reason: "not configured" };
-  }
-
+  if (!cfg.enabled) return { ran: false, changed: false, ip: null, reason: "disabled" };
+  if (!isProviderConfigured(cfg)) return { ran: false, changed: false, ip: null, reason: "not configured" };
   const state = await getDdnsState();
-  if (!force && state.lastCheck) {
-    const ageMs = Date.now() - new Date(state.lastCheck).getTime();
-    if (ageMs < cfg.intervalMin * 60_000) {
-      return { ran: false, changed: false, ip: state.currentIp, reason: "interval not elapsed" };
-    }
+  if (!checkDue(state, cfg.intervalMin, cfg.savedAt, Date.now())) {
+    return { ran: false, changed: false, ip: state.currentIp, reason: "interval not elapsed" };
   }
-
-  return runDdnsNow(cfg);
+  return update(cfg, state, true);
 }
 
-/** Sofortiger Update-Lauf (egal ob enabled). Für „Update jetzt"-Button und tick(force). */
-export async function runDdnsNow(cfgArg?: DdnsConfig): Promise<DdnsRunResult> {
-  const cfg = cfgArg ?? (await getDdnsConfig());
+/** Sofort und in jedem Fall, für den Knopf „Jetzt aktualisieren“. */
+export async function runDdnsNow(): Promise<DdnsRunResult> {
+  const cfg = await getDdnsConfig();
   if (!isProviderConfigured(cfg)) {
-    await setDdnsState({
-      lastCheck: new Date().toISOString(),
-      lastError: "Not configured",
-    });
+    await setDdnsState({ lastCheck: new Date().toISOString(), lastError: "Not configured" });
     return { ran: false, changed: false, ip: null, error: "Not configured" };
   }
+  return update(cfg, await getDdnsState(), false);
+}
+
+/** Kam gar keine Antwort (kein Netz, Zeit abgelaufen)? Dann hat auch niemand abgelehnt. */
+const noAnswer = (err: unknown) => err instanceof TypeError || (err as Error | null)?.name === "TimeoutError";
+
+async function update(cfg: DdnsConfig, state: DdnsState, auto: boolean): Promise<DdnsRunResult> {
   const now = new Date().toISOString();
+  let ip: string | null = null;
   try {
-    const ip = await getPublicIp();
+    ip = await getPublicIp();
     const provider = getProvider(cfg.provider);
-    const params = effectiveProviderParams(cfg);
-    const { changed, recordIp } = await provider.update(params, ip);
-    const next: Partial<DdnsState> = {
+    if (auto && !providerDue(state, ip, cfg.savedAt, Date.now(), provider.readsRecord)) {
+      // Nichts zu melden. Ein alter Fehler bleibt nur stehen, wenn der Anbieter
+      // abgelehnt hat und wir auf den nächsten Versuch warten.
+      const waiting = (state.refusals ?? 0) > 0;
+      await setDdnsState({ currentIp: ip, lastCheck: now, ...(waiting ? {} : { lastError: null }) });
+      return { ran: true, changed: false, ip, reason: waiting ? "waiting after a refusal" : "address unchanged" };
+    }
+    const { changed, recordIp } = await provider.update(effectiveProviderParams(cfg), ip);
+    await setDdnsState({
       currentIp: ip,
-      lastIp: recordIp,
       lastCheck: now,
       lastError: null,
-    };
-    if (changed) next.lastUpdate = now;
-    await setDdnsState(next);
+      ...afterConfirmed(recordIp, now),
+      ...(changed ? { lastUpdate: now } : {}),
+    });
     return { ran: true, changed, ip };
   } catch (err: any) {
+    const error = err?.message || String(err);
+    // `ip` fehlt: Schon die Frage nach der eigenen Adresse ging schief.
+    const refused = ip !== null && !noAnswer(err);
     await setDdnsState({
+      ...(ip ? { currentIp: ip } : {}),
       lastCheck: now,
-      lastError: err?.message || String(err),
+      lastError: error,
+      ...(refused ? afterRefused(state, cfg.savedAt, now) : {}),
     });
-    return { ran: true, changed: false, ip: null, error: err?.message || String(err) };
+    return { ran: true, changed: false, ip, error };
   }
 }

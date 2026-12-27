@@ -32,6 +32,12 @@ export type ProviderUpdateResult = {
 
 export type DdnsProvider = ProviderDescriptor & {
   /**
+   * Sieht `update` erst nach, was im Record steht, und schreibt nur bei einem
+   * Unterschied? Wer das nicht kann, wird nur angesprochen, wenn sich die
+   * Adresse geändert hat (siehe schedule.ts).
+   */
+  readsRecord: boolean;
+  /**
    * Führt den eigentlichen DNS-Update durch.
    * `params` enthält alle in `fields` definierten Werte (oder Defaults).
    */

@@ -19,6 +19,8 @@ export type DdnsConfig = {
   intervalMin: number;
   /** Pro Provider eigene String-Map (siehe Provider.fields). */
   providerConfig: Partial<Record<ProviderName, Record<string, string>>>;
+  /** Wann zuletzt gespeichert wurde. Danach versucht es der Takt gleich neu (siehe schedule.ts). */
+  savedAt?: string | null;
 };
 
 export type DdnsState = {
@@ -27,6 +29,10 @@ export type DdnsState = {
   lastCheck: string | null;
   lastUpdate: string | null;
   lastError: string | null;
+  /** Das Gedächtnis des Takts, siehe DdnsMemory in schedule.ts. */
+  confirmedAt?: string | null;
+  refusedAt?: string | null;
+  refusals?: number;
 };
 
 export const DDNS_DEFAULT_CONFIG: DdnsConfig = {
@@ -92,6 +98,7 @@ export async function getDdnsConfig(): Promise<DdnsConfig> {
     provider,
     intervalMin: clampInterval(raw.intervalMin),
     providerConfig,
+    savedAt: typeof raw.savedAt === "string" ? raw.savedAt : null,
   };
 }
 
@@ -108,6 +115,7 @@ export async function setDdnsConfig(patch: Partial<DdnsConfig>): Promise<DdnsCon
     ...patch,
     intervalMin: clampInterval(patch.intervalMin ?? cur.intervalMin),
     providerConfig: { ...cur.providerConfig, ...(patch.providerConfig ?? {}) },
+    savedAt: new Date().toISOString(),
   };
   const extra = await readExtra();
   const ddns = (extra.ddns as any) ?? {};
@@ -122,11 +130,16 @@ export async function getDdnsState(): Promise<DdnsState> {
 }
 
 export async function setDdnsState(patch: Partial<DdnsState>) {
-  const extra = await readExtra();
-  const ddns = (extra.ddns as any) ?? {};
-  const cur: DdnsState = { ...DDNS_DEFAULT_STATE, ...(ddns.state ?? {}) };
-  const next: DdnsState = { ...cur, ...patch };
-  await writeExtra({ ddns: { ...ddns, state: next } });
+  const next: DdnsState = { ...(await getDdnsState()), ...patch };
+  // Nur diese eine Stelle ändern, und das in der Datenbank selbst: Der Takt läuft
+  // nebenher. Würde er `extra` lesen und als Ganzes zurückschreiben, könnte er
+  // verlieren, was im selben Moment jemand in den Einstellungen speichert.
+  await prisma.$executeRaw`
+    UPDATE "AppSettings"
+       SET "extra" = jsonb_set(
+             coalesce("extra", '{}'::jsonb), '{ddns}',
+             coalesce("extra"->'ddns', '{}'::jsonb) || jsonb_build_object('state', ${JSON.stringify(next)}::jsonb))
+     WHERE "id" = 'global'`;
   return next;
 }
 

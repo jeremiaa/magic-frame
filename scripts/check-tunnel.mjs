@@ -145,6 +145,12 @@ ok(/createHmac\(\s*"sha256"/.test(via) && via.includes('"mf-tunnel-tag"') && via
   'src/lib/tunnel/via.ts derives the tag the same way as server-tunnel.js');
 const TAG = createHmac('sha256', SECRET).update('mf-tunnel-tag').digest('hex');
 eq(T.tunnelTag(), TAG, 'the tag is the HMAC of the session secret');
+// So must the mark server.js puts on its calls to itself (dynamic DNS).
+for (const file of ['src/lib/auth/internal.ts', 'server.js']) {
+  const text = readFileSync(join(repo, file), 'utf8');
+  ok(/createHmac\(\s*["']sha256["']/.test(text) && /["']mf-internal-tag["']/.test(text) && /["']x-mf-internal["']/.test(text),
+    `${file} derives the internal mark the shared way — the update timer is turned away otherwise`);
+}
 ok(existsSync(join(repo, 'server-tunnel.js')) && readFileSync(join(repo, 'Dockerfile'), 'utf8').includes('server-tunnel.js'),
   'the Dockerfile copies server-tunnel.js — without it the container dies at start');
 

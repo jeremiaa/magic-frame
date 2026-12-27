@@ -40,6 +40,7 @@ type CfRecord = {
 export const cloudflareProvider: DdnsProvider = {
   name: "cloudflare",
   label: "Cloudflare",
+  readsRecord: true,
   description:
     "Cloudflare DNS via API-Token (Zone:Read + DNS:Edit). Update via offizielle Cloudflare-API.",
   fields: [

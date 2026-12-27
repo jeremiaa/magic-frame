@@ -1,4 +1,5 @@
 require('dotenv').config();
+const { createHmac } = require('crypto');
 const { createServer } = require('http');
 const { parse } = require('url');
 const next = require('next');
@@ -132,21 +133,24 @@ app.prepare().then(() => {
 
       // Background-DDNS-Tick: alle 60s den eigenen /api/admin/ddns/tick aufrufen.
       // Die Route entscheidet selbst, ob laut intervalMin ein echter Update fällig ist.
+      // Das Kennzeichen sagt ihr, dass wir es sind — siehe src/lib/auth/internal.ts.
+      const internalTag = createHmac('sha256', process.env.SESSION_SECRET || '').update('mf-internal-tag').digest('hex');
+      let lastTrouble = '';
       const ddnsTick = async () => {
+        let trouble = '';
         try {
           const res = await fetch(`http://127.0.0.1:${port}/api/admin/ddns/tick`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-mf-internal': internalTag },
           });
-          if (!res.ok && res.status !== 403) {
-            console.warn('[ddns-tick]', res.status, await res.text().catch(() => ''));
-          }
+          if (!res.ok) trouble = `${res.status} ${await res.text().catch(() => '')}`.slice(0, 300);
         } catch (e) {
-          // Beim ersten Boot kann die Route noch nicht ready sein — still ignorieren.
-          if (e && e.code !== 'ECONNREFUSED') {
-            console.warn('[ddns-tick] fetch failed:', e.message || e);
-          }
+          trouble = `fetch failed: ${(e && (e.cause?.code || e.message)) || e}`;
         }
+        // Einmal melden statt jede Minute — aber melden. Eine verschluckte 403 hat
+        // hier lange verdeckt, dass der Takt nie durchkam.
+        if (trouble && trouble !== lastTrouble) console.warn('[ddns-tick]', trouble);
+        lastTrouble = trouble;
       };
       // Erster Tick nach 30s (App muss erst ready sein), dann alle 60s.
       setTimeout(() => {
