@@ -1,6 +1,7 @@
 // Recurring iCal series through the running app: old series show (#146), an
-// occurrence still running today shows, and a series that repeats every
-// minute or second cannot stall the server.
+// occurrence still running today shows, an edited occurrence shows on the date
+// it was moved to, and a series that repeats every minute or second cannot
+// stall the server.
 // Runs inside the app container of a THROWAWAY instance; it only reads:
 //
 //   MF_TEST_EMAIL=… MF_TEST_PASSWORD=… node /opt/mf-test/calendar/recurring.mjs
@@ -42,12 +43,23 @@ const moved = [
 ];
 // Three days every week, the current one from yesterday to the day after tomorrow.
 const away = ev('away@test', `DTSTART;VALUE=DATE:${day(-15)}`, `DTEND;VALUE=DATE:${day(-12)}`, 'RRULE:FREQ=WEEKLY', 'SUMMARY:Weekend away');
+// Every week, the last one three days ago, the next one in four days. The bins
+// go out on the same days and are never moved.
+const choir = [
+  ev('choir@test', `DTSTART;VALUE=DATE:${day(-24)}`, 'RRULE:FREQ=WEEKLY', 'SUMMARY:Choir'),
+  ev('choir@test', `RECURRENCE-ID;VALUE=DATE:${day(-3)}`, `DTSTART;VALUE=DATE:${day(2)}`, 'SUMMARY:Choir put off'),
+  ev('choir@test', `RECURRENCE-ID;VALUE=DATE:${day(11)}`, `DTSTART;VALUE=DATE:${day(45)}`, 'SUMMARY:Choir after the holidays'),
+  ev('choir@test', `RECURRENCE-ID;VALUE=DATE:${day(18)}`, `DTSTART;VALUE=DATE:${day(19)}`, 'SUMMARY:Choir a day later'),
+  ev('choir@test', `RECURRENCE-ID;VALUE=DATE:${day(39)}`, `DTSTART;VALUE=DATE:${day(27)}`, 'SUMMARY:Choir brought forward'),
+];
+const bins = ev('bins@test', `DTSTART;VALUE=DATE:${day(-24)}`, 'RRULE:FREQ=WEEKLY', 'SUMMARY:Bins');
 const minutely = ev('minutely@test', 'DTSTART:20200101T000000Z', 'DTEND:20200101T000100Z', 'RRULE:FREQ=MINUTELY', 'SUMMARY:Every minute');
 const secondly = ev('secondly@test', 'DTSTART:19700101T000000Z', 'DTEND:19700101T000001Z', 'RRULE:FREQ=SECONDLY', 'SUMMARY:Every second');
 const FEEDS = {
   '/old-series.ics': cal(weekly, daily, oneoff, ...moved),
   '/runaway.ics': cal(secondly, minutely, weekly, oneoff),
   '/ongoing.ics': cal(away),
+  '/moved.ics': cal(...choir, bins),
 };
 const server = await new Promise((resolve) => {
   const s = http.createServer((req, res) => {
@@ -88,6 +100,11 @@ try {
   step('an occurrence that started yesterday and is still running');
   a = await ask('/ongoing.ics', 60);
   eq(a.by['Weekend away'], 5, 'the current one and the four that start in the next 30 days');
+
+  step('occurrences moved to another date');
+  a = await ask('/moved.ics', 60);
+  eq(a.by, { Bins: 4, Choir: 2, 'Choir put off': 1, 'Choir a day later': 1, 'Choir brought forward': 1 },
+    'each edited one stands on its new date if that is in the window, and nowhere else');
 
   step('a series that repeats every second since 1970');
   a = await ask('/runaway.ics', 10);

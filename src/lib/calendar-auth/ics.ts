@@ -85,11 +85,14 @@ export function expandIcsEvents(
   // same instance must be the one used later for expansion.
   const masters = new Map<string, ICAL.Event>();
   const exceptionsByUid = new Map<string, ICAL.Component[]>();
-  const singles: ICAL.Component[] = [];
+  const singles: ICAL.Event[] = [];
 
   for (const vevent of vevents) {
     try {
-      const ev = new ICAL.Event(vevent);
+      // Left to itself, ical.js relates every exception in the feed to every
+      // series, whatever its UID: two series at the same hour then swap their
+      // edited dates. Only its own ones are related, below.
+      const ev = new ICAL.Event(vevent, { exceptions: [] });
       if (ev.isRecurrenceException()) {
         const list = exceptionsByUid.get(ev.uid) ?? [];
         list.push(vevent);
@@ -97,7 +100,7 @@ export function expandIcsEvents(
       } else if (ev.isRecurring()) {
         masters.set(ev.uid, ev);
       } else {
-        singles.push(vevent);
+        singles.push(ev);
       }
     } catch (err) {
       // BUG FIX 3: a single malformed/unusual VEVENT (common in large,
@@ -116,7 +119,13 @@ export function expandIcsEvents(
   for (const [uid, list] of exceptionsByUid) {
     const master = masters.get(uid);
     if (master) {
-      for (const exVevent of list) master.relateException(exVevent);
+      for (const exVevent of list) {
+        try {
+          master.relateException(exVevent);
+        } catch (err) {
+          console.error("Skipped malformed exception of a recurring event", err);
+        }
+      }
     } else {
       orphanExceptions.push(...list);
     }
@@ -126,13 +135,16 @@ export function expandIcsEvents(
   const windowStartIcal = ICAL.Time.fromJSDate(windowStart);
   const windowEndIcal = ICAL.Time.fromJSDate(windowEnd);
 
-  const pushStandalone = (event: ICAL.Event) => {
+  const pushStandalone = (
+    event: ICAL.Event,
+    id = event.uid || Math.random().toString(),
+  ) => {
     try {
       const startJS = event.startDate.toJSDate();
       const endJS = event.endDate.toJSDate();
       if (endJS >= windowStart && startJS <= windowEnd) {
         events.push({
-          id: event.uid || Math.random().toString(),
+          id,
           title: event.summary,
           start: stamp(event.startDate),
           end: stamp(event.endDate),
@@ -147,15 +159,24 @@ export function expandIcsEvents(
   };
 
   // Recurring series — exceptions (if any) are already related on these
-  // exact instances, so getOccurrenceDetails() below transparently returns
-  // the edited data for an overridden date instead of the stale original,
-  // with no separate entry needed for the override itself.
+  // exact instances. An occurrence edited on its own counts by the date it was
+  // moved to, so it is added separately and the loop leaves its old date out.
+  // An edit of "this and all following" (RANGE=THISANDFUTURE) stays in the
+  // loop: getOccurrenceDetails() applies it to every date it covers. So does a
+  // cancelled one, which has not moved anywhere.
   let feedSteps = 0;
   let leftOut = 0;
   for (const event of masters.values()) {
     try {
+      const edits = Object.values(event.exceptions).filter(
+        (e) => !e.modifiesFuture() && e.component.getFirstPropertyValue("status") !== "CANCELLED",
+      );
+      for (const edit of edits) {
+        pushStandalone(edit, `${event.uid}-${edit.recurrenceId.toUnixTime()}`);
+      }
+
       const expand = event.iterator();
-      let next;
+      let next: ICAL.Time | null;
       let iterations = 0;
       let steps = 0;
       while ((next = expand.next()) && iterations < limit + 10) {
@@ -171,9 +192,11 @@ export function expandIcsEvents(
         nextEnd.addDuration(event.duration);
         if (nextEnd.compare(windowStartIcal) < 0) continue;
         if (next.compare(windowEndIcal) > 0) break;
-        iterations++;
 
         const occurrence = event.getOccurrenceDetails(next);
+        if (edits.some((e) => e === occurrence.item || e.recurrenceId.compare(next) === 0)) continue;
+        iterations++;
+
         events.push({
           id: `${event.uid}-${next.toUnixTime()}`,
           title: occurrence.item.summary,
@@ -195,8 +218,8 @@ export function expandIcsEvents(
   }
 
   // Plain one-off events (never recurring, never an exception).
-  for (const vevent of singles) {
-    pushStandalone(new ICAL.Event(vevent));
+  for (const event of singles) {
+    pushStandalone(event);
   }
 
   // Orphaned exceptions — no master found in this feed, so show the edited
